@@ -43,8 +43,8 @@ Singleton {
         id: apply
         interval: 150
         onTriggered: {
-            file.setText("-- Written by Satin (Settings > Blur).\n" + root.lua + "\n");
-            tell.exec(["hyprctl", "eval", root.lua]);
+            file.setText("-- Written by Satin (Settings > Blur, Appearance).\n" + root.lua + "\n");
+            if (!Game.on) tell.exec(["hyprctl", "eval", root.lua]);
         }
     }
     Process {

@@ -35,6 +35,9 @@ ShellRoot {
     Key { name: "brightnessDown"; onPressed: Display.step(-0.05) }
     Key { name: "theme"; onPressed: Config.look.theme = Theme.dark ? "light" : "dark" }
     Key { name: "bar"; onPressed: Config.bar.autoHide = !Config.bar.autoHide }
+    Key { name: "game"; onPressed: Game.toggle() }
+    Key { name: "windows"; onPressed: Config.look.seeThrough = !Config.look.seeThrough }
+    Key { name: "calendar"; description: "Calendar"; onPressed: Ui.toggle("calendar") }
     Key { name: "clearNotes"; onPressed: Notes.clear() }
     Key { name: "colour"; onPressed: Search.pickColour() }
 

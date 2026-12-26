@@ -33,7 +33,8 @@ PanelWindow {
 
     readonly property bool open: Ui.open !== "" && Ui.screen === screen.name || Ui.menu?.screen === screen.name
     property bool out: true
-    readonly property bool wanted: !Config.bar.autoHide || open || hover.hovered || preview.visible
+    readonly property bool hides: Config.bar.autoHide || Game.on && Config.game.hideBar
+    readonly property bool wanted: !hides || open || hover.hovered || preview.visible
     onWantedChanged: if (wanted) { leave.stop(); out = true; } else leave.restart()
 
     function rectOf(key) {

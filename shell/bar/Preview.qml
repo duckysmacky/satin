@@ -42,7 +42,7 @@ PopupWindow {
         adjustment: PopupAdjustment.SlideX
     }
     mask: Region { item: box }
-    BackgroundEffect.blurRegion: Config.look.glass === "live" ? region : null
+    BackgroundEffect.blurRegion: Theme.glass === "live" ? region : null
     Region { id: region; item: box; radius: box.radius }
 
     Timer {

@@ -25,6 +25,8 @@ Singleton {
     readonly property alias feeds: adapter.feeds
     readonly property alias ai: adapter.ai
     readonly property alias night: adapter.night
+    readonly property alias quick: adapter.quick
+    readonly property alias game: adapter.game
     readonly property alias wallpaper: adapter.wallpaper
 
     // Lists have to be replaced as a whole for bindings and the file to notice.
@@ -131,6 +133,21 @@ Singleton {
                 property string count: "left"          // left, used
                 property bool numbers: false
                 property list<string> hidden: []
+            }
+            property JsonObject quick: JsonObject {
+                property list<string> tiles: ["quiet", "focus", "night", "dark", "shot", "record", "colour", "mute", "game", "windows", "bar", "power"]
+                property bool wifi: true
+                property bool bluetooth: true
+                property bool volume: true
+                property bool brightness: true
+                property bool tray: true
+                property bool battery: true
+            }
+            // What game mode does besides switching off Hyprland's effects.
+            property JsonObject game: JsonObject {
+                property bool quiet: true
+                property bool performance: true
+                property bool hideBar: false
             }
             property JsonObject night: JsonObject {
                 property int temperature: 4000

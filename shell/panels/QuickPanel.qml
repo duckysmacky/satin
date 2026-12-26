@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Services.SystemTray
 import QtQuick
 import qs.components
@@ -74,31 +75,37 @@ FocusScope {
             Component.onCompleted: Display.look()
 
             Grid {
+                visible: visibleChildren.length > 0
                 columns: 2
                 spacing: 10
-                Wide { visible: Network.wifi !== null || Network.wired !== null; icon: Network.wired && !Network.wifi ? "lan" : Network.enabled ? "wifi" : "wifi_off"; title: Network.wired ? "Ethernet" : "Wi-Fi"; sub: Network.wired ? "Connected" : Network.enabled ? Network.name : "Off"; on: Network.enabled; opens: "wifi"; onAct: Network.toggleWifi() }
-                Wide { visible: Network.adapter !== null; icon: Network.connected ? "bluetooth_connected" : "bluetooth"; title: "Bluetooth"; sub: !Network.adapter?.enabled ? "Off" : Network.connected?.name ?? "On"; on: Network.adapter?.enabled ?? false; opens: "bluetooth"; onAct: Network.toggleBluetooth() }
+                Wide { visible: Config.quick.wifi && (Network.wifi !== null || Network.wired !== null); icon: Network.wired && !Network.wifi ? "lan" : Network.enabled ? "wifi" : "wifi_off"; title: Network.wired ? "Ethernet" : "Wi-Fi"; sub: Network.wired ? "Connected" : Network.enabled ? Network.name : "Off"; on: Network.enabled; opens: "wifi"; onAct: Network.toggleWifi() }
+                Wide { visible: Config.quick.bluetooth && Network.adapter !== null; icon: Network.connected ? "bluetooth_connected" : "bluetooth"; title: "Bluetooth"; sub: !Network.adapter?.enabled ? "Off" : Network.connected?.name ?? "On"; on: Network.adapter?.enabled ?? false; opens: "bluetooth"; onAct: Network.toggleBluetooth() }
             }
             Row {
+                visible: Config.quick.volume
                 spacing: 6
                 Slide { width: root.width - 2 * root.pad - 40; icon: Audio.icon; label: "Volume"; value: Audio.muted ? 0 : Audio.volume; onMoved: v => Audio.set(v) }
                 IconButton { anchors.verticalCenter: parent.verticalCenter; width: 34; height: 38; icon: "tune"; label: "Sound settings"; onAct: Ui.page = "sound" }
             }
-            Slide { visible: Display.available; width: root.width - 2 * root.pad; icon: "light_mode"; label: "Brightness"; value: Display.level; onMoved: v => Display.set(v) }
+            Slide { visible: Config.quick.brightness && Display.available; width: root.width - 2 * root.pad; icon: "light_mode"; label: "Brightness"; value: Display.level; onMoved: v => Display.set(v) }
             Grid {
+                visible: Config.quick.tiles.length > 0
                 columns: 4
                 spacing: 8
-                Small { icon: "notifications_off"; title: "Quiet"; on: Config.alerts.quiet; onAct: Config.alerts.quiet = !Config.alerts.quiet }
-                Small { icon: "target"; title: "Focus"; on: Timers.focus; onAct: Timers.focus ? Timers.stop() : Timers.start(Config.panel.focusMinutes * 60, true) }
-                Small { icon: "nightlight"; title: "Night light"; on: Display.night; onAct: Display.night = !Display.night }
-                Small { icon: "dark_mode"; title: "Dark"; on: Theme.dark; onAct: Config.look.theme = Theme.dark ? "light" : "dark" }
-                Small { icon: "screenshot_region"; title: "Screenshot"; onAct: Search.shoot("area") }
-                Small { icon: "colorize"; title: "Colour"; onAct: Search.pickColour() }
-                Small { icon: Audio.muted ? "volume_off" : "volume_up"; title: "Mute"; on: Audio.muted; onAct: Audio.mute() }
-                Small { icon: Power.mode?.icon ?? "speed"; title: Power.mode?.name ?? ""; on: false; onAct: Ui.page = "power" }
+                Repeater {
+                    model: ScriptModel { values: Config.quick.tiles.filter(k => Tiles.all[k]) }
+                    Small {
+                        required property string modelData
+                        readonly property var tile: Tiles.all[modelData]
+                        icon: tile.icon
+                        title: tile.name
+                        on: tile.on
+                        onAct: tile.act()
+                    }
+                }
             }
             Flow {
-                visible: SystemTray.items.values.length > 0
+                visible: Config.quick.tray && SystemTray.items.values.length > 0
                 width: root.width - 2 * root.pad
                 spacing: 4
                 Repeater {
@@ -110,7 +117,7 @@ FocusScope {
                 width: root.width - 2 * root.pad
                 height: 36
                 Btn {
-                    visible: Power.battery !== null
+                    visible: Config.quick.battery && Power.battery !== null
                     x: -4
                     height: 36
                     kind: "quiet"

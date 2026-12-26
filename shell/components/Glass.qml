@@ -22,7 +22,7 @@ Item {
         readonly property vector2d size: Qt.vector2d(width, height)
         readonly property vector2d origin: Qt.vector2d(root.origin.x - reach, root.origin.y - reach)
         readonly property vector2d screen: Qt.vector2d(root.screen?.width ?? 1, root.screen?.height ?? 1)
-        readonly property real backdrop: small.status === Image.Ready && (Config.look.glass === "wallpaper" || root.still && Config.look.glass !== "solid") ? 1 : 0
+        readonly property real backdrop: small.status === Image.Ready && (Theme.glass === "wallpaper" || root.still && Theme.glass !== "solid") ? 1 : 0
         readonly property real saturation: Theme.dark ? 1.55 : 1.35
         readonly property color tintTop: root.still ? Theme.fade(Theme.tintTop, Math.min(1, Theme.strength + 0.2)) : Theme.tintTop
         readonly property color tintBottom: root.still ? Theme.fade(Theme.tintBottom, Math.min(1, Theme.strength + 0.24)) : Theme.tintBottom
@@ -42,7 +42,7 @@ Item {
     Image {
         id: small
         visible: false
-        source: Wallpaper.path && Config.look.glass !== "solid" ? "file://" + Wallpaper.path : ""
+        source: Wallpaper.path && Theme.glass !== "solid" ? "file://" + Wallpaper.path : ""
         sourceSize.width: 40
         asynchronous: true
     }

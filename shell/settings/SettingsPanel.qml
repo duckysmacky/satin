@@ -17,7 +17,7 @@ FocusScope {
         { key: "Feeds", name: "Weather and feeds", icon: "partly_cloudy_day", words: "weather town city fahrenheit github clipboard" },
         { key: "AiLimits", name: "AI limits", icon: "data_usage", words: "ai limits claude codex usage" },
         { key: "Keys", name: "Shortcuts", icon: "keyboard", words: "shortcuts keys keyboard binds" },
-        { key: "General", name: "General", icon: "tune", words: "name clock 24 week monday night light temperature about version" },
+        { key: "General", name: "General", icon: "tune", words: "name clock 24 week monday night light temperature about version game mode" },
     ]
     readonly property var shown: {
         const q = search.text.trim().toLowerCase();

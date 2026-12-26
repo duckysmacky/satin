@@ -68,6 +68,8 @@ Only one notification service can run at a time, so stop others such as mako or 
 | `Super+Alt+P` | Pick a colour |
 | `Super+.` | Light or dark |
 | `Super+Shift+W` | Hide the bar by itself |
+| `Super+Alt+G` | Game mode |
+| `Super+Alt+O` | See-through windows |
 | `Super+Alt+L` | Lock |
 | `Ctrl+Alt+Delete` | Power |
 

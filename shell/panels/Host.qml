@@ -141,7 +141,7 @@ PanelWindow {
     }
     // Hyprland takes an empty region for the whole window.
     readonly property bool solid: what !== "" && glass.opacity > 0.4
-    BackgroundEffect.blurRegion: Config.look.glass === "live" && (solid || menu) ? blurred : null
+    BackgroundEffect.blurRegion: Theme.glass === "live" && (solid || menu) ? blurred : null
     Region {
         id: blurred
         Region { x: Math.round(glass.x); y: Math.round(glass.y); width: root.solid ? Math.round(glass.width) : 0; height: Math.round(glass.height); radius: Math.round(glass.radius) }

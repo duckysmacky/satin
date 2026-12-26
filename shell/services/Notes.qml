@@ -14,7 +14,7 @@ Singleton {
     property var code: null       // { code, from, copied }
     property bool held: false     // the pointer is on the toast
     property int own: -1
-    readonly property bool quiet: Config.alerts.quiet || Timers.focus
+    readonly property bool quiet: Config.alerts.quiet || Timers.focus || Game.on && Config.game.quiet
 
     function plain(s) { return s.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").trim(); }
 
