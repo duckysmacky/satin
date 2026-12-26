@@ -115,7 +115,7 @@ Singleton {
             }
             property JsonObject alerts: JsonObject {
                 property bool quiet: false
-                property bool inPill: true
+                property string place: "pill"          // pill, top, top-left, top-right, bottom-left, bottom-right, off
                 property int seconds: 6
                 property bool codes: true
                 property bool shots: true

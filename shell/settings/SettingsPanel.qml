@@ -13,7 +13,7 @@ FocusScope {
         { key: "Bar", name: "Bar", icon: "dock_to_bottom", words: "bar islands position edge monitor screen hide icons preview order apps workspaces" },
         { key: "HomePage", name: "Home panel", icon: "home", words: "home panel player timer focus stash to-do calendar" },
         { key: "Find", name: "Start and search", icon: "search", words: "start search engine files recent web apps" },
-        { key: "Alerts", name: "Notifications", icon: "notifications", words: "notifications quiet do not disturb codes screenshots muted" },
+        { key: "Alerts", name: "Notifications", icon: "notifications", words: "notifications quiet do not disturb codes screenshots muted corner top pill popup" },
         { key: "Feeds", name: "Weather and feeds", icon: "partly_cloudy_day", words: "weather town city fahrenheit github clipboard" },
         { key: "AiLimits", name: "AI limits", icon: "data_usage", words: "ai limits claude codex antigravity copilot gemini usage logos icons" },
         { key: "Keys", name: "Shortcuts", icon: "keyboard", words: "shortcuts keys keyboard binds" },

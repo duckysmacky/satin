@@ -18,6 +18,7 @@ ShellRoot {
 
     Variants { model: root.screens; Bar {} }
     Variants { model: Quickshell.screens; Host {} }
+    Popups {}
 
     component Key: GlobalShortcut { appid: "satin" }
     Key { name: "start"; description: "Start and search"; onPressed: Ui.toggle("start") }

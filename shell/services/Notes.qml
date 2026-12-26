@@ -10,7 +10,8 @@ Singleton {
     id: root
 
     property var items: []        // newest first: { id, app, title, body, icon, image, at, critical, ref }
-    property var toast: null
+    property var toast: null      // in the pill
+    property var popups: []       // in a corner, newest first
     property var code: null       // { code, from, copied }
     property bool held: false     // the pointer is on the toast
     property int own: -1
@@ -22,9 +23,18 @@ Singleton {
     function tell(title, body, glyph) { show({ id: own--, app: "Satin", title: title, body: body, icon: "", image: "", glyph: glyph, at: Date.now(), critical: false, ref: null }); }
 
     function show(item) {
-        toast = item;
-        timer.restart();
+        if (Config.alerts.place === "pill") {
+            toast = item;
+            timer.restart();
+        } else if (Config.alerts.place !== "off") popups = [item, ...popups.filter(i => i.id !== item.id)].slice(0, 4);
     }
+    // It was on the screen for long enough.
+    function over(item) {
+        popups = popups.filter(i => i.id !== item.id);
+        if (toast?.id === item.id) toast = null;
+        if (item.ref && !items.includes(item)) item.ref.dismiss();
+    }
+    Connections { target: Config.alerts; function onPlaceChanged() { root.toast = null; root.popups = []; } }
     function open(item) {
         const actions = item.ref?.actions ?? [];
         const act = actions.find(a => a.identifier === "default");
@@ -34,6 +44,7 @@ Singleton {
     }
     function dismiss(item) {
         if (toast?.id === item.id) toast = null;
+        popups = popups.filter(i => i.id !== item.id);
         items = items.filter(i => i.id !== item.id);
         item.ref?.dismiss();
     }
@@ -64,34 +75,31 @@ Singleton {
             n.tracked = true;
             // What only comments on the moment, like a new keyboard layout, is not worth keeping.
             if (n.transient || n.hints["x-canonical-private-synchronous"]) {
-                if (Config.alerts.inPill) root.show(item);
+                root.show(item);
                 return;
             }
             // A program may replace what it said before.
             root.items = [item, ...root.items.filter(i => i.id !== item.id)];
             n.closed.connect(() => {
                 root.items = root.items.filter(i => i.ref !== n);
+                root.popups = root.popups.filter(i => i.ref !== n);
                 if (root.toast?.ref === n) root.toast = null;
             });
 
             const code = Config.alerts.codes ? Words.loginCode(item.title + "\n" + item.body) : "";
             if (code) {
-                root.code = { code: code, from: item.app, copied: false };
+                root.code = { code: code, from: item.app, id: item.id, copied: false };
                 forget.interval = 45000;
                 forget.restart();
             }
-            if (Config.alerts.inPill && !n.lastGeneration && (!root.quiet || item.critical)) root.show(item);
+            if (!n.lastGeneration && (!root.quiet || item.critical)) root.show(item);
         }
     }
     Timer {
         id: timer
         interval: Config.alerts.seconds * 1000
         running: root.toast !== null && !root.held
-        onTriggered: {
-            const t = root.toast;
-            root.toast = null;
-            if (t?.ref && !root.items.includes(t)) t.ref.dismiss();
-        }
+        onTriggered: root.over(root.toast)
     }
     Timer { id: forget; onTriggered: root.code = null }
 }
