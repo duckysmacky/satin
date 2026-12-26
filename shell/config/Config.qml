@@ -68,7 +68,7 @@ Singleton {
                 property bool tintIcons: false         // icons on the bar take the accent
                 property bool seeThrough: false        // all windows, by as much as `windows` says
                 property real windows: 0.8
-                property bool albumColour: true
+                property bool albumColour: false
                 property bool marquee: true
             }
             // How Hyprland blurs. It has one setting for all, so windows get the same.

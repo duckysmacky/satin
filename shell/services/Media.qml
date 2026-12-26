@@ -19,7 +19,11 @@ Singleton {
     readonly property string artist: player?.trackArtist || player?.identity || ""
     readonly property real length: player?.lengthSupported ? player.length : 0
     readonly property real position: player?.position ?? 0
-    readonly property color tint: Config.look.albumColour ? Color.accent(quantizer.colors) ?? Theme.accent : Theme.accent
+    readonly property color tint: {
+        const c = Config.look.albumColour ? Color.accent(quantizer.colors) : null;
+        return c ? Theme.readable(c) : Theme.accent;
+    }
+    readonly property color onTint: Theme.on(tint)
 
     property string cover: ""
     property var bars: [0, 0, 0, 0, 0]

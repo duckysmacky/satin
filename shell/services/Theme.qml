@@ -13,13 +13,8 @@ Singleton {
     readonly property color found: Color.accent(quantizer.colors) ?? "#8b7cff"
     readonly property color wanted: Color.parse(Config.look.accent) ?? found
 
-    readonly property color accent: {
-        let c = wanted;
-        // On light glass it also has to hold against white.
-        if (!dark) while (Color.contrast(c, Qt.color("white")) < 4.5) c = Color.mix(c, Qt.color("black"), 0.06);
-        return c;
-    }
-    readonly property color onAccent: !dark || Color.contrast(accent, Qt.color("#101014")) < Color.contrast(accent, Qt.color("white")) ? "white" : "#101014"
+    readonly property color accent: readable(wanted)
+    readonly property color onAccent: on(accent)
 
     readonly property color text: dark ? "#f6f6f8" : "#16161a"
     readonly property color dim: ink(dark ? 0.66 : 0.62)
@@ -53,6 +48,14 @@ Singleton {
     readonly property string icons: "Material Symbols Rounded"
 
     function ink(alpha) { return dark ? Qt.rgba(1, 1, 1, alpha) : Qt.rgba(0, 0, 0, alpha); }
+    // On light glass an accent also has to hold against white.
+    function readable(c) {
+        if (!dark) while (Color.contrast(c, Qt.color("white")) < 4.5) c = Color.mix(c, Qt.color("black"), 0.06);
+        return c;
+    }
+    function on(c) {
+        return !dark || Color.contrast(c, Qt.color("#101014")) < Color.contrast(c, Qt.color("white")) ? "white" : "#101014";
+    }
     // For icons on the bar.
     function bar(c) { return Config.look.tintIcons ? accent : c; }
     function fade(c, alpha) { return Qt.rgba(c.r, c.g, c.b, alpha); }

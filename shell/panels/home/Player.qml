@@ -42,7 +42,7 @@ Card {
             label: Media.playing ? "Pause" : "Play"
             onAct: root.player.togglePlaying()
             Rectangle { anchors.fill: parent; radius: 17; color: Media.tint; z: -1 }
-            Icon { anchors.centerIn: parent; name: Media.playing ? "pause" : "play_arrow"; filled: true; size: 20; color: Theme.onAccent }
+            Icon { anchors.centerIn: parent; name: Media.playing ? "pause" : "play_arrow"; filled: true; size: 20; color: Media.onTint }
         }
         IconButton { width: 34; height: 34; icon: "skip_next"; filled: true; size: 21; color: Theme.text; enabled: root.player?.canGoNext ?? false; opacity: enabled ? 1 : 0.35; label: "Next"; onAct: root.player.next() }
         IconButton {
