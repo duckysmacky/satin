@@ -3,50 +3,59 @@ import qs.components
 import qs.config
 import qs.services
 
-// A ring for each account, one inside the other, quiet until a limit is nearly used up.
+// A ring for each account: one inside the other, or side by side with logos and numbers.
 Hot {
     id: root
 
     property var bar
     property string key
+    readonly property bool apart: Config.ai.numbers || Config.ai.icons
 
     label: "AI limits" + Limits.mains.map(m => ", " + m.name + " " + Math.round(Limits.part(m.limit.used) * 100) + "%").join("")
-    implicitWidth: !Limits.mains.length ? 0 : Config.ai.numbers ? row.implicitWidth + 24 : height
+    implicitWidth: !Limits.mains.length ? 0 : apart ? row.implicitWidth + 24 : height
     implicitHeight: 40
     onAct: Ui.toggle("ai", bar.screen.name)
 
     Item {
         anchors.fill: parent
-        visible: !Config.ai.numbers
+        visible: !root.apart
         Repeater {
-            model: Limits.mains.slice(0, 3)
+            model: Limits.mains.slice(0, 4)
             Ring {
                 required property var modelData
                 required property int index
                 anchors.centerIn: parent
-                width: 24 - 7.4 * index
+                width: 26 - 6.4 * index
                 height: width
-                line: 2.3
+                line: 2.1
                 value: Limits.part(modelData.limit.used)
-                color: modelData.limit.used > 80 ? Theme.load(modelData.limit.used / 100) : Theme.dim
+                color: modelData.limit.used > 80 ? Theme.load(modelData.limit.used / 100) : Theme.bar(Theme.dim)
                 track: modelData.limit.used > 80 ? Theme.fade(Theme.load(modelData.limit.used / 100), 0.3) : Theme.track
             }
         }
     }
     Row {
         id: row
-        visible: Config.ai.numbers
-        x: 10
+        visible: root.apart
+        x: 12
         height: parent.height
-        spacing: 12
+        spacing: Config.ai.numbers ? 12 : 8
         Repeater {
-            model: Limits.mains.slice(0, 3)
+            model: Limits.mains
             Row {
                 required property var modelData
                 height: parent.height
                 spacing: 7
-                Ring { anchors.verticalCenter: parent.verticalCenter; width: 19; height: 19; line: 3; value: Limits.part(modelData.limit.used); color: Theme.load(modelData.limit.used / 100) }
-                Txt { text: Math.round(Limits.part(modelData.limit.used) * 100) + "%"; strong: true; height: parent.height }
+                Ring {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Config.ai.icons ? 26 : 19
+                    height: width
+                    line: Config.ai.icons ? 2.2 : 3
+                    value: Limits.part(parent.modelData.limit.used)
+                    color: Theme.load(parent.modelData.limit.used / 100)
+                    Logo { anchors.centerIn: parent; visible: Config.ai.icons; maker: parent.parent.modelData.maker; size: 13 }
+                }
+                Txt { visible: Config.ai.numbers; text: Math.round(Limits.part(parent.modelData.limit.used) * 100) + "%"; strong: true; height: parent.height }
             }
         }
     }

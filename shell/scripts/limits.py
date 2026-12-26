@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""AI plan limits, from what T3 Code and Codex leave on this computer. Prints a JSON list of accounts.
+"""AI plan limits as a JSON list of accounts.
 
-Only names and numbers are printed; whatever else those files hold stays there.
+limits.py          from what T3 Code and Codex leave on this computer
+limits.py online   also from Antigravity and GitHub Copilot, asked through their own programs, `agy` and `gh`
+
+Only names and numbers are printed; whatever else those sources hold stays there.
 """
 import json
+import os
+import re
+import shutil
+import subprocess
 import sys
-from datetime import datetime
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 HOME = Path.home()
 MAKERS = {"claudeAgent": "Claude", "opencode": "OpenCode"}
+STATE = Path(os.environ.get("SATIN_STATE") or HOME / ".local/state/satin")
+PATIENCE = 600     # seconds until a program is asked again
+LENGTHS = {"5h": 18000, "daily": 86400, "weekly": 604800}
 WHOLE = {"", "Session", "Weekly", "Monthly", "Overall"}
 
 
@@ -64,7 +75,61 @@ def codex(lines, seen):
     return None
 
 
-def read():
+def antigravity(v, seen):
+    """The answer of `agy usage --json`."""
+    windows = [
+        {
+            "label": re.sub(r"\s+models$", "", group.get("name") or "", flags=re.I),
+            "used": round((1 - b["remaining_fraction"]) * 100, 1),
+            "resetsAt": moment(b.get("reset_time")),
+            "length": LENGTHS.get(b.get("window"), 0),
+        }
+        for group in v["command"]["data"]["groups"]
+        for b in group.get("buckets") or []
+        if isinstance(b.get("remaining_fraction"), (int, float))
+    ]
+    return windows and {"id": "antigravity", "name": "Antigravity", "maker": "Antigravity", "windows": windows, "seen": int(seen)}
+
+
+def copilot(v, seen):
+    """The answer of GitHub's copilot_internal/user."""
+    resets = moment(v.get("quota_reset_date_utc"))
+    length = 0
+    if resets:
+        end = datetime.fromtimestamp(resets, timezone.utc)
+        length = resets - int(end.replace(year=end.year - (end.month == 1), month=(end.month - 2) % 12 + 1, day=1).timestamp())
+    windows = []
+    for key, label in (("premium_interactions", ""), ("chat", "Chat"), ("completions", "Completions")):
+        q = (v.get("quota_snapshots") or {}).get(key) or {}
+        if q.get("unlimited") or not q.get("entitlement") or not isinstance(q.get("percent_remaining"), (int, float)):
+            continue
+        windows.append({"label": label, "used": min(100.0, max(0.0, 100 - q["percent_remaining"])), "resetsAt": resets, "length": length})
+    return windows and {"id": "copilot", "name": "GitHub Copilot", "maker": "Copilot", "windows": windows, "seen": int(seen)}
+
+
+def ask(name, command, parse):
+    """Asks a program, or takes its last answer when that is still fresh or there is no new one."""
+    if not shutil.which(command[0]):
+        return None
+    cache = STATE / f"limits-{name}.json"
+    try:
+        old, age = json.loads(cache.read_text()), time.time() - cache.stat().st_mtime
+    except (OSError, ValueError):
+        old, age = None, PATIENCE
+    if 0 <= age < PATIENCE:
+        return old
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+        old = parse(json.loads(done.stdout), time.time()) or old
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
+        pass
+    # Written after a failure too, so that a program that is signed out is not asked all the time.
+    STATE.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(old))
+    return old
+
+
+def read(online=False):
     out = {}
 
     def keep(plan):
@@ -86,8 +151,12 @@ def read():
         if plan:
             keep(plan)
             break
+
+    if online:
+        keep(ask("antigravity", ["agy", "--log-file", os.devnull, "usage", "--json"], antigravity))
+        keep(ask("copilot", ["gh", "api", "copilot_internal/user"], copilot))
     return list(out.values())
 
 
 if __name__ == "__main__":
-    json.dump(read(), sys.stdout)
+    json.dump(read("online" in sys.argv[1:]), sys.stdout)

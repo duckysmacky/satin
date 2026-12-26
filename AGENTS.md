@@ -12,6 +12,7 @@ Quickshell shell for Hyprland. QML in `shell/`, a few Python and shell scripts, 
 - `shell/logic/`: plain JavaScript without Quickshell, tested in `tests/tst_logic.qml`
 - `shell/scripts/`: helpers, tested in `tests/test_scripts.py`
 - `shell/hypr/`: the Hyprland side (keys, blur, autostart, lock screen)
+- `shell/icons/`: logos of AI makers, white, coloured by `Logo`
 - `shell/shaders/`: run `build.sh` after changing a `.frag`
 
 ## Checks

@@ -84,6 +84,29 @@ class Limits(unittest.TestCase):
         self.assertEqual(plan["windows"], [{"label": "", "used": 20.0, "resetsAt": 5000, "length": 18000}])
         self.assertIsNone(limits.codex(["{}"], 0))
 
+    def test_antigravity(self):
+        bucket = {"remaining_fraction": 0.75, "reset_time": "2026-12-26T12:00:00Z", "window": "5h"}
+        plan = limits.antigravity({"command": {"data": {"groups": [{"name": "Gemini Models", "buckets": [bucket, {"window": "weekly"}]}]}}}, 1000)
+        self.assertEqual([(w["label"], w["used"], w["resetsAt"]) for w in plan["windows"]], [("Gemini", 25.0, 1798286400)])
+
+    def test_copilot(self):
+        quota = lambda **q: {"entitlement": 300, "percent_remaining": 40.0, "unlimited": False, **q}
+        v = {"quota_reset_date_utc": "2026-03-01T00:00:00Z", "quota_snapshots": {"premium_interactions": quota(), "chat": quota(unlimited=True), "completions": quota(percent_remaining=-5)}}
+        plan = limits.copilot(v, 1000)
+        self.assertEqual([(w["label"], w["used"], w["length"]) for w in plan["windows"]], [("", 60.0, 28 * 86400), ("Completions", 100.0, 28 * 86400)])
+        self.assertFalse(limits.copilot({"message": "Not Found"}, 0))
+
+    def test_ask_keeps_the_last_answer(self):
+        parse = lambda v, seen: {"n": v["n"]}
+        cache = limits.STATE / "limits-x.json"
+        self.assertIsNone(limits.ask("x", ["no-such-program"], parse))
+        self.assertEqual(limits.ask("x", ["echo", '{"n": 1}'], parse), {"n": 1})
+        self.assertEqual(limits.ask("x", ["echo", '{"n": 2}'], parse), {"n": 1})
+        os.utime(cache, (0, 0))
+        self.assertEqual(limits.ask("x", ["echo", "not json"], parse), {"n": 1})
+        os.utime(cache, (0, 0))
+        self.assertEqual(limits.ask("x", ["echo", '{"n": 3}'], parse), {"n": 3})
+
 
 class Files(unittest.TestCase):
     def test_find(self):

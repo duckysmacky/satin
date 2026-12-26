@@ -53,6 +53,8 @@ Singleton {
     readonly property string icons: "Material Symbols Rounded"
 
     function ink(alpha) { return dark ? Qt.rgba(1, 1, 1, alpha) : Qt.rgba(0, 0, 0, alpha); }
+    // For icons on the bar.
+    function bar(c) { return Config.look.tintIcons ? accent : c; }
     function fade(c, alpha) { return Qt.rgba(c.r, c.g, c.b, alpha); }
     // Green while there is room would only be noise, so a load is the accent until it is high.
     function load(v) { return v > 0.92 ? bad : v > 0.8 ? warn : accent; }

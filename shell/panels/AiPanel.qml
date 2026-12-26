@@ -1,5 +1,6 @@
 import QtQuick
 import qs.components
+import qs.config
 import qs.services
 import "../logic/usage.js" as Usage
 import "../logic/words.js" as Words
@@ -9,7 +10,10 @@ FocusScope {
 
     property var screen
 
-    function span(w) { return w.label || (w.length <= 21600 ? "Session" : w.length <= 86400 * 8 ? "Week" : "Month"); }
+    function span(w) {
+        const time = !w.length ? "" : w.length <= 21600 ? "Session" : w.length <= 86400 ? "Day" : w.length <= 86400 * 8 ? "Week" : "Month";
+        return w.label && time ? w.label + ", " + time.toLowerCase() : w.label || time || "Limit";
+    }
 
     implicitWidth: 360
     implicitHeight: column.implicitHeight + 36
@@ -21,7 +25,7 @@ FocusScope {
         width: root.width - 36
         spacing: 16
 
-        Empty { width: parent.width; visible: !Limits.shown.length; icon: "data_usage"; title: "No limits found"; sub: "Use Claude or Codex once" }
+        Empty { width: parent.width; visible: !Limits.shown.length; icon: "data_usage"; title: "No limits found"; sub: "Use Claude, Codex, Antigravity or Copilot once" }
         Repeater {
             model: Limits.shown
             Column {
@@ -32,7 +36,8 @@ FocusScope {
                 Item {
                     width: parent.width
                     height: 20
-                    Txt { text: account.modelData.name; size: 15; strong: true }
+                    Logo { id: logo; visible: Config.ai.panelIcons; maker: account.modelData.maker; size: 18; y: 1; color: account.modelData.maker === "Claude" ? "#d97757" : Theme.text }
+                    Txt { x: logo.visible ? 27 : 0; text: account.modelData.name; size: 15; strong: true }
                     Txt { anchors.right: parent.right; text: "seen " + Words.ago(account.modelData.seen * 1000, Limits.now * 1000).replace(/^(\d.*)$/, "$1 ago"); size: 11.5; color: Theme.faint; y: 4 }
                 }
                 Repeater {
@@ -59,7 +64,7 @@ FocusScope {
                             width: parent.width
                             size: 11.5
                             color: row.out >= 0 ? Theme.warn : Theme.faint
-                            text: row.out >= 0 ? "At this pace used up in " + Words.span(row.out) : row.modelData.resetsAt > Limits.now ? "Resets in " + Words.span(row.modelData.resetsAt - Limits.now) : "Not used since the last reset"
+                            text: row.modelData.used >= 100 && row.modelData.resetsAt > Limits.now ? "Used up, back in " + Words.span(row.modelData.resetsAt - Limits.now) : row.out >= 0 ? "At this pace used up in " + Words.span(row.out) : row.modelData.resetsAt > Limits.now ? "Resets in " + Words.span(row.modelData.resetsAt - Limits.now) : "Not used since the last reset"
                         }
                     }
                 }

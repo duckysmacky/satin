@@ -132,6 +132,9 @@ Singleton {
             property JsonObject ai: JsonObject {
                 property string count: "left"          // left, used
                 property bool numbers: false
+                property bool icons: true              // on the bar
+                property bool panelIcons: true
+                property bool online: true             // asks Antigravity and Copilot, which leave nothing on the disk
                 property list<string> hidden: []
             }
             property JsonObject quick: JsonObject {

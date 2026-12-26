@@ -90,10 +90,14 @@ qs -p ~/.config/quickshell/satin ipc call satin toggle home
 Weather comes from Open-Meteo and contributions from the public GitHub profile page. Both can be switched off under
 Settings > Weather and feeds.
 
+The limits of Claude and Codex are read from files on this computer. Antigravity and GitHub Copilot leave none, so
+their own programs, `agy` and `gh`, are asked every ten minutes if they are installed. Settings > AI limits has a switch.
+
 ## Development
 
 See [AGENTS.md](AGENTS.md).
 
 ## Licence
 
-[GPL-3.0](LICENSE), like Smooth.
+[GPL-3.0](LICENSE), like Smooth. The logos in `shell/icons` are from [Lobe Icons](https://github.com/lobehub/lobe-icons)
+(MIT) and belong to their makers.
