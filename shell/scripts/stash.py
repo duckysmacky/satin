@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The list of copied things. The shell only reads stash.json; every change goes through here.
 
+stash.py start               makes an empty list if there is none
 stash.py add                 what is on the clipboard now (run by `wl-paste --watch`)
 stash.py files PATH|URL...   files dropped on the pill
 stash.py shot PATH           a screenshot that was just saved
@@ -171,6 +172,9 @@ def main(argv):
                 new = {**known, "at": new["at"]}
             save(put(items, new))
             print(new["id"])
+        elif cmd == "start":
+            if not INDEX.exists():
+                save([])
         elif cmd == "clear":
             for i in items:
                 if not i["pinned"]:

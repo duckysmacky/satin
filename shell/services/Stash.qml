@@ -73,8 +73,16 @@ Singleton {
     }
 
     Process { id: paster }
+    // A file that is not there yet cannot be watched, so it is made first.
+    property bool made: false
+    Process {
+        running: true
+        command: ["python3", root.script, "start"]
+        environment: ({ SATIN_STATE: Config.state })
+        onExited: root.made = true
+    }
     FileView {
-        path: root.script ? Config.state + "/stash.json" : ""
+        path: root.made ? Config.state + "/stash.json" : ""
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

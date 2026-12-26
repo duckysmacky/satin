@@ -57,6 +57,14 @@ class Stash(unittest.TestCase):
         stash.main(["code", "1234", "x"])
         self.assertEqual(stash.INDEX.stat().st_mode & 0o077, 0)
 
+    def test_the_list_is_there_from_the_start(self):
+        stash.INDEX.unlink(missing_ok=True)
+        stash.main(["start"])
+        self.assertEqual(json.loads(stash.INDEX.read_text()), {"items": []})
+        stash.main(["code", "1234", "x"])
+        stash.main(["start"])
+        self.assertEqual(len(stash.load()), 1)
+
 
 class Limits(unittest.TestCase):
     def test_t3(self):
