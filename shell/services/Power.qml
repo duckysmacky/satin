@@ -1,0 +1,40 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Services.UPower
+import QtQuick
+import qs.config
+import "../logic/words.js" as Words
+
+Singleton {
+    id: root
+
+    readonly property var battery: UPower.displayDevice?.isLaptopBattery ? UPower.displayDevice : null
+    readonly property real level: battery?.percentage ?? 0
+    readonly property bool plugged: !UPower.onBattery
+    readonly property int percent: Math.round(level * 100)
+    readonly property bool low: battery !== null && percent <= 10 && !plugged
+    readonly property string icon: plugged ? "battery_android_bolt" : percent > 95 ? "battery_android_full" : "battery_android_" + Math.min(6, Math.floor(level * 7))
+    readonly property string left: {
+        const s = plugged ? battery?.timeToFull : battery?.timeToEmpty;
+        return s > 0 ? Words.span(s) : "";
+    }
+
+    readonly property var modes: [
+        { key: PowerProfile.PowerSaver, name: "Efficiency", icon: "eco" },
+        { key: PowerProfile.Balanced, name: "Balanced", icon: "speed" },
+        { key: PowerProfile.Performance, name: "Performance", icon: "rocket_launch" },
+    ].filter(m => m.key !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
+    readonly property var mode: modes.find(m => m.key === PowerProfiles.profile) ?? modes[1]
+
+    readonly property var actions: [
+        { name: "Lock", icon: "lock", command: ["sh", "-c", "pidof hyprlock || hyprlock"] },
+        { name: "Sleep", icon: "bedtime", command: ["systemctl", "suspend"] },
+        { name: "Log out", icon: "logout", command: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { name: "Restart", icon: "restart_alt", command: ["systemctl", "reboot"] },
+        { name: "Shut down", icon: "power_settings_new", command: ["systemctl", "poweroff"] },
+    ]
+
+    function use(m) { PowerProfiles.profile = m.key; }
+    function run(name) { Quickshell.execDetached(actions.find(a => a.name === name).command); }
+}

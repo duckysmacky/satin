@@ -1,0 +1,91 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import QtQuick
+import qs.config
+
+Singleton {
+    id: root
+
+    readonly property var all: DesktopEntries.applications.values.filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
+    readonly property var windows: ToplevelManager.toplevels.values
+    readonly property var pins: Config.bar.pins
+    property var starting: ({})   // id -> true until its window is there
+    signal started(string id)
+
+    // Apps on the bar: the pinned ones, then whatever else is open. [{ id, entry, name, icon, windows }]
+    readonly property var tasks: {
+        const out = pins.map(id => task(id));
+        for (const w of windows) {
+            const id = idOf(w.appId);
+            let t = out.find(x => x.id === id);
+            if (!t) out.push(t = task(id));
+            t.windows.push(w);
+        }
+        return out;
+    }
+    onTasksChanged: {
+        const still = Object.keys(starting).filter(id => !tasks.find(t => t.id === id)?.windows.length);
+        if (still.length !== Object.keys(starting).length) starting = Object.fromEntries(still.map(id => [id, true]));
+    }
+
+    function on(screen) {
+        if (!Config.bar.ownApps) return tasks;
+        return tasks.map(t => Object.assign({}, t, { windows: t.windows.filter(w => w.screens.some(s => s.name === screen)) })).filter(t => t.windows.length || pins.includes(t.id));
+    }
+    function entryOf(appId) { return appId ? DesktopEntries.byId(appId) ?? DesktopEntries.heuristicLookup(appId) : null; }
+    function idOf(appId) { return entryOf(appId)?.id ?? appId; }
+    function task(id) {
+        const e = entryOf(id);
+        return { id: id, entry: e, name: e?.name ?? id ?? "?", icon: icon(e?.icon || id), windows: [] };
+    }
+    // "" when the theme has nothing; then the first letter of the name has to do.
+    function icon(name) {
+        if (!name) return "";
+        return name.startsWith("/") ? "file://" + name : name.includes("://") ? name : Quickshell.iconPath(name, true) || Quickshell.iconPath(name.toLowerCase(), true);
+    }
+    function urgent(w) { return Hyprland.toplevels.values.find(h => h.wayland === w)?.urgent ?? false; }
+
+    function launch(entry) {
+        if (!entry) return;
+        starting = Object.assign({}, starting, { [entry.id]: true });
+        started(entry.id);
+        giveUp.restart();
+        exec(entry.command, entry.workingDirectory, entry.runInTerminal);
+    }
+    function exec(command, dir, terminal) {
+        Quickshell.execDetached({ command: terminal ? ["sh", "-c", "for t in foot kitty alacritty; do command -v $t >/dev/null && exec $t -e \"$@\"; done", "_", ...command] : command, workingDirectory: dir || Config.home });
+    }
+    function url(address) { Quickshell.execDetached(["xdg-open", address]); }
+
+    // A click on an app: open it, bring it forward, or go on to its next window.
+    function click(t) {
+        if (!t.windows.length) return launch(t.entry);
+        const at = t.windows.findIndex(w => w.activated);
+        t.windows[(at + 1) % t.windows.length].activate();
+    }
+    function bring(name) {
+        const id = idOf(name).toLowerCase();
+        windows.find(w => idOf(w.appId).toLowerCase() === id || w.appId.toLowerCase() === name.toLowerCase())?.activate();
+    }
+    function togglePin(id) { Config.bar.pins = Config.toggled(pins, id); }
+    function toggleStartPin(id) { Config.bar.startPins = Config.toggled(Config.bar.startPins, id); }
+
+    // Windows by when they were last used, the current one first.
+    property var used: []
+    function byUse() {
+        const order = w => used.includes(w) ? used.indexOf(w) : used.length;
+        return windows.slice().sort((a, b) => order(a) - order(b));
+    }
+    Connections {
+        target: ToplevelManager
+        function onActiveToplevelChanged() {
+            const w = ToplevelManager.activeToplevel;
+            if (w) root.used = [w, ...root.used.filter(x => x !== w && root.windows.includes(x))];
+        }
+    }
+
+    Timer { id: giveUp; interval: 8000; onTriggered: root.starting = {} }
+}
