@@ -1,17 +1,40 @@
 .pragma library
 
-// A row of islands, centred as a whole. items: [{ key, w }]
-function row(items, width, gap) {
-    const total = items.reduce((s, i) => s + i.w + gap, -gap);
-    let x = Math.round((width - total) / 2);
-    return items.map(i => {
-        const placed = { key: i.key, x: x, w: i.w };
-        x += i.w + gap;
-        return placed;
-    });
+// Where the islands of a screen are, from left to right. items: [{ key, w }], sides: { key: "left" | "right" }.
+// The others are centred as a whole, and give way when a side needs the space.
+function row(items, width, gap, margin, sides) {
+    const side = i => sides?.[i.key] ?? "center";
+    const total = list => list.reduce((s, i) => s + i.w + gap, -gap);
+    const [left, center, right] = ["left", "center", "right"].map(s => items.filter(i => side(i) === s));
+    const edge = margin ?? 0;
+    const from = edge + (left.length ? total(left) + gap : 0);
+    const to = width - edge - (right.length ? total(right) + gap : 0);
+    const middle = Math.max(Math.min(Math.round((width - total(center)) / 2), to - total(center)), from);
+
+    const out = [];
+    for (const [list, start] of [[left, edge], [center, middle], [right, to + gap]]) {
+        let x = start;
+        for (const i of list) {
+            out.push({ key: i.key, x: x, w: i.w, side: side(i) });
+            x += i.w + gap;
+        }
+    }
+    return out;
 }
 
-// One island takes a different width and the others make room. `hold` is the point of it that stays put:
+// An island was let go with its middle at x: it joins the side of whatever is nearest, be it another island or
+// the free middle or edge of the screen. `before` is the island it follows there, or null.
+function drop(placed, key, x, width) {
+    const others = placed.filter(p => p.key !== key);
+    const spots = [
+        { side: "left", away: x }, { side: "center", away: Math.abs(x - width / 2) }, { side: "right", away: width - x },
+        ...others.map(p => ({ side: p.side, away: Math.max(p.x - x, x - p.x - p.w, 0) })),
+    ];
+    const side = spots.reduce((a, b) => b.away < a.away ? b : a).side;
+    return { side: side, before: others.filter(p => p.side === side && p.x + p.w / 2 < x).pop()?.key ?? null };
+}
+
+// One island takes a different width and the others make room where they have to. `hold` is the point of it that stays put:
 // 0 the left edge, 1 the right one. Whoever no longer fits is left out.
 function grow(placed, key, w, hold, width, gap, margin) {
     const at = placed.findIndex(p => p.key === key);
@@ -24,13 +47,14 @@ function grow(placed, key, w, hold, width, gap, margin) {
 
     let x = grown.x;
     for (let i = at - 1; i >= 0; i--) {
-        x -= gap + placed[i].w;
+        x = Math.min(placed[i].x, x - gap - placed[i].w);
         if (x < margin) break;
         out.unshift({ key: placed[i].key, x: x, w: placed[i].w });
     }
 
     x = grown.x + w + gap;
     for (let i = at + 1; i < placed.length; i++) {
+        x = Math.max(placed[i].x, x);
         if (x + placed[i].w > width - margin) break;
         out.push({ key: placed[i].key, x: x, w: placed[i].w });
         x += placed[i].w + gap;

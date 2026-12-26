@@ -28,12 +28,12 @@ Singleton {
     }
     onTasksChanged: {
         const still = Object.keys(starting).filter(id => !tasks.find(t => t.id === id)?.windows.length);
-        if (still.length !== Object.keys(starting).length) starting = Object.fromEntries(still.map(id => [id, true]));
+        if (still.length !== Object.keys(starting).length) starting = still.reduce((all, id) => Object.assign(all, { [id]: true }), {});
     }
 
     function on(screen) {
         if (!Config.bar.ownApps) return tasks;
-        return tasks.map(t => Object.assign({}, t, { windows: t.windows.filter(w => w.screens.some(s => s.name === screen)) })).filter(t => t.windows.length || pins.includes(t.id));
+        return tasks.map(t => Object.assign({}, t, { windows: t.windows.filter(w => w.screens.some(s => s?.name === screen)) })).filter(t => t.windows.length || pins.includes(t.id));
     }
     function entryOf(appId) { return appId ? DesktopEntries.byId(appId) ?? DesktopEntries.heuristicLookup(appId) : null; }
     function idOf(appId) { return entryOf(appId)?.id ?? appId; }

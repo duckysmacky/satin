@@ -20,6 +20,7 @@ Item {
                 required property var modelData
                 anchors.verticalCenter: parent.verticalCenter
                 item: modelData
+                tinted: true
             }
         }
     }

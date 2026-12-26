@@ -12,7 +12,7 @@ Item {
     property string key
 
     readonly property real slot: Config.bar.iconSize + 18
-    readonly property var tasks: bar ? Apps.on(bar.screen.name) : []
+    readonly property var tasks: bar && Config.bar.apps ? Apps.on(bar.screen?.name) : []
     readonly property int room: Math.max(4, Math.floor((bar?.width ?? 0) * 0.42 / slot) - 1)
     readonly property var shown: tasks.length <= room ? tasks : tasks.slice(0, room - 1)
 
@@ -105,7 +105,7 @@ Item {
                 }
 
                 // Drawn as large as it can get, so that it stays sharp.
-                Picture { anchors.centerIn: parent; size: parent.width * 1.3; scale: 1 / 1.3; source: app.modelData.icon; name: app.modelData.name }
+                Picture { anchors.centerIn: parent; size: parent.width * 1.3; scale: 1 / 1.3; source: app.modelData.icon; name: app.modelData.name; layer.enabled: Config.look.tintIcons; layer.effect: Accented {} }
                 Rectangle {
                     parent: app
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -123,7 +123,7 @@ Item {
             visible: root.tasks.length > root.shown.length
             label: "More apps"
             onAct: Switch.step(1)
-            Icon { anchors.centerIn: parent; name: "more_horiz"; size: 20; color: Theme.dim }
+            Icon { anchors.centerIn: parent; name: "more_horiz"; size: 20; color: Theme.bar(Theme.dim) }
         }
     }
 

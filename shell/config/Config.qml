@@ -94,6 +94,8 @@ Singleton {
                 property bool magnify: true
                 property bool previews: true
                 property bool middleCloses: false
+                property bool apps: true               // beside the Start button
+                property var sides: ({})               // island -> "left" or "right", the others are in the middle
                 property list<string> pins: []
                 property list<string> startPins: []
             }

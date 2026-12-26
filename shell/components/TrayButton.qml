@@ -1,12 +1,14 @@
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
+import qs.config
 import qs.services
 
 Hot {
     id: root
 
     required property var item
+    property bool tinted: false
 
     width: 32
     height: 32
@@ -23,6 +25,8 @@ Hot {
     IconImage {
         anchors.centerIn: parent
         implicitSize: 17
+        layer.enabled: root.tinted && Config.look.tintIcons
+        layer.effect: Accented {}
         // Some programs give a folder along with the name of the icon.
         source: root.item.icon.includes("?path=") ? "file://" + root.item.icon.replace(/^.*\?path=/, "") + "/" + root.item.icon.replace(/^image:\/\/icon\//, "").replace(/\?path=.*$/, "") : root.item.icon
     }

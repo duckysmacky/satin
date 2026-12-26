@@ -15,7 +15,7 @@ Hot {
         x: 10
         height: parent.height
         spacing: 6
-        Icon { name: "data_object"; size: 17; color: Theme.dim; height: parent.height }
+        Icon { name: "data_object"; size: 17; color: Theme.bar(Theme.dim); height: parent.height }
         Txt { text: Github.today; strong: true; height: parent.height }
         Txt { text: "today"; size: 12.5; color: Theme.dim; height: parent.height; rightPadding: 3 }
         Row {

@@ -23,13 +23,13 @@ Hot {
         height: parent.height
         spacing: 8
 
-        Icon { visible: root.key === "cpu"; name: "memory"; size: 18; color: Theme.dim; height: parent.height }
+        Icon { visible: root.key === "cpu"; name: "memory"; size: 18; color: Theme.bar(Theme.dim); height: parent.height }
         Ring {
             visible: root.key !== "cpu"
             anchors.verticalCenter: parent.verticalCenter
             value: root.value
             color: Theme.load(root.value)
-            Icon { anchors.centerIn: parent; name: root.key === "disk" ? "hard_drive" : "memory_alt"; size: 13; color: Theme.dim }
+            Icon { anchors.centerIn: parent; name: root.key === "disk" ? "hard_drive" : "memory_alt"; size: 13; color: Theme.bar(Theme.dim) }
         }
         Txt {
             id: percent
