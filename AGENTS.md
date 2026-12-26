@@ -36,7 +36,9 @@ bus: Wi-Fi, Bluetooth, brightness and power profile are the real ones there.
 - Hyprland takes an empty blur region for the whole window. Set `blurRegion` to null instead.
 - A panel holds the keyboard while it is open. Focus windows with `Apps.focus()`, which waits until it lets go.
 - If `~/.config/quickshell/shell.qml` exists, `qs -c <name>` does not work. Use `qs -p <path>`.
-- QML's JavaScript has no `String.matchAll`.
+- QML's JavaScript has no `String.matchAll` and no `Object.fromEntries`.
+- A `FileView` never notices a file that did not exist when it started.
+- `hl.monitor` keeps what is left out: mirroring only ends with `mirror = ""`.
 
 ## Style
 

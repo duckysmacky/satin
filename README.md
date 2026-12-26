@@ -21,6 +21,10 @@ A glass desktop shell for Hyprland, built with [Quickshell](https://quickshell.o
 - **Panels** that grow out of their island: home (player, timer, notifications, stash, to-do), Start and search,
   clipboard, quick settings, calendar, weather, system load.
 - **Window switcher** with live pictures. Type to filter.
+- **AI limits** of Claude, Codex, Antigravity, GitHub Copilot and what else T3 Code knows about.
+- **Displays**: arrangement, resolution, refresh rate, scale, rotation and mirroring. A change goes back by itself
+  unless you keep it.
+- **Game mode** without animations, blur, gaps and notifications, at full speed.
 - **Settings window** for all of it, with a choice of nine Hyprland blurs, and glass that shows live windows, only the
   wallpaper, or nothing at all. All other windows
   can be see-through as well.
@@ -84,6 +88,7 @@ qs -p ~/.config/quickshell/satin ipc call satin toggle home
 ## Files
 
 - Settings: `~/.config/satin/config.json`. The settings window writes it, and edits by hand apply at once.
+- Displays: `~/.local/state/satin/displays.lua`. Delete it to return to the monitors of your own configuration.
 - To-dos, events and the clipboard: `~/.local/state/satin`. Things you copy stay on this computer; a password manager's
   copies are not kept if it marks them.
 

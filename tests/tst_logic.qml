@@ -6,11 +6,71 @@ import "../shell/logic/calc.js" as Calc
 import "../shell/logic/words.js" as Words
 import "../shell/logic/search.js" as Search
 import "../shell/logic/usage.js" as Usage
+import "../shell/logic/displays.js" as Displays
 
 TestCase {
     name: "logic"
 
     readonly property var islands: ["disk", "memory", "status", "pill", "apps", "ai"].map(k => ({ key: k, w: 100 }))
+
+    function test_row_has_three_sides() {
+        const items = ["a", "b", "c", "d"].map(k => ({ key: k, w: 100 }));
+        const at = (width, sides) => Layout.row(items, width, 8, 10, sides).map(p => p.key + p.x).join(" ");
+        compare(at(1000, { a: "left", d: "right" }), "a10 b396 c504 d890");
+        compare(at(1000, { d: "left", a: "right" }), "d10 b396 c504 a890");
+        // The middle gives way to a side that needs the space.
+        compare(at(500, { a: "left", b: "left", c: "center", d: "right" }), "a10 b118 c226 d390");
+    }
+    function test_drop_joins_what_is_nearest() {
+        const placed = Layout.row(["a", "b", "c"].map(k => ({ key: k, w: 100 })), 1000, 8, 10, { a: "left" });
+        compare(Layout.drop(placed, "c", 180, 1000), { side: "left", before: "a" });
+        compare(Layout.drop(placed, "c", 980, 1000), { side: "right", before: null });
+        compare(Layout.drop(placed, "a", 420, 1000), { side: "center", before: null });
+        compare(Layout.drop(placed, "a", 620, 1000), { side: "center", before: "c" });
+    }
+    function test_grow_leaves_the_far_side_alone() {
+        const placed = Layout.row(["a", "b", "c"].map(k => ({ key: k, w: 100 })), 1000, 8, 10, { a: "left", c: "right" });
+        compare(Layout.grow(placed, "a", 300, 0, 1000, 8, 10).map(p => p.key + p.x).join(" "), "a10 b450 c890");
+        compare(Layout.grow(placed, "a", 500, 0, 1000, 8, 10).map(p => p.key + p.x).join(" "), "a10 b518 c890");
+    }
+
+    function screens() {
+        const one = { rate: 60, scale: 1, transform: 0, on: true, mirror: "" };
+        return [Object.assign({ name: "A", w: 1920, h: 1080, x: 0, y: 0 }, one), Object.assign({ name: "B", w: 2560, h: 1440, x: 1920, y: 0 }, one)];
+    }
+    function places(list) { return list.map(m => m.name + m.x + "," + m.y).join(" "); }
+    function test_displays_snap() {
+        compare(Displays.snap(screens(), "B", -2200, 40), { x: -2560, y: 0 });
+        compare(Displays.snap(screens(), "B", 1700, -300), { x: 1920, y: -360 });
+        compare(places(Displays.change(screens(), "B", Displays.snap(screens(), "B", -2200, 40))), "A2560,0 B0,0");
+        compare(places(Displays.change(screens(), "B", Displays.snap(screens(), "B", -300, 1000))), "A320,0 B0,1080");
+    }
+    function test_displays_stay_side_by_side() {
+        compare(places(Displays.change(screens(), "A", { scale: 1.5 })), "A0,0 B1280,0");
+        compare(places(Displays.change(screens(), "A", { transform: 1 })), "A0,0 B1080,0");
+        // The one that was off comes back where another is by now.
+        const off = Displays.change(screens(), "A", { on: false });
+        compare(places(off.filter(m => m.on)), "B0,0");
+        compare(places(Displays.change(off, "A", { on: true })), "A0,0 B1920,0");
+        const mirrored = Displays.change(screens(), "B", { mirror: "A" });
+        compare(Displays.change(mirrored, "A", { on: false })[1].mirror, "");
+    }
+    function test_displays_scales() {
+        const all = Displays.scales(1920, 1080);
+        for (const s of [1, 1.25, 1.5, 2]) verify(all.includes(s), s);
+        verify(!all.includes(1.1));
+        compare(Displays.nearest(all, 1.24), 1.25);
+        compare(Displays.mode("2560x1440@59.95Hz"), { w: 2560, h: 1440, rate: 59.95 });
+        compare(Displays.mode("preferred"), null);
+    }
+    function test_displays_file() {
+        compare(Displays.rule(screens()[1]), 'hl.monitor({ output = "B", mode = "2560x1440@60", position = "1920x0", scale = 1, transform = 0, mirror = "", disabled = false })');
+        verify(!Displays.file(screens()).includes("disabled = true"));
+        const text = Displays.file(Displays.change(screens(), "A", { on: false }));
+        // Only when another one is there.
+        verify(text.indexOf("if other then") < text.indexOf('output = "A", disabled = true'));
+        verify(Displays.rule(Object.assign(screens()[0], { name: 'x" })' })).includes('output = "x\\" })"'));
+    }
 
     function test_row_is_centred() {
         const r = Layout.row(islands, 1000, 8);

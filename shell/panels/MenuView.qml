@@ -14,7 +14,7 @@ Glass {
     width: Math.max(176, rows.implicitWidth + 12)
     height: rows.implicitHeight + 12
     x: Math.round(Math.min(Math.max((menu?.x ?? 0) - width / 2, 8), (screen?.width ?? 0) - width - 8))
-    y: Math.round((menu?.y ?? 0) > (screen?.height ?? 0) / 2 ? menu.y - height : menu?.y ?? 0)
+    y: Math.round(Math.max(8, Math.min((menu?.y ?? 0) > (screen?.height ?? 0) / 2 ? menu.y - height : menu?.y ?? 0, (screen?.height ?? 0) - height - 8)))
     origin: Qt.point(x, y)
     focus: visible
     Keys.onEscapePressed: Ui.open ? Ui.menu = null : Ui.close()

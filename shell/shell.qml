@@ -51,5 +51,5 @@ ShellRoot {
     }
 
     // Services that have something to do before anybody asks.
-    readonly property var awake: [Blur.lua, Notes.items, Stash.items, Theme.accent]
+    readonly property var awake: [Blur.lua, Notes.items, Stash.items, Theme.accent, Displays.list]
 }

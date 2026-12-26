@@ -4,13 +4,15 @@ local home = os.getenv("HOME")
 local shell = home .. "/.config/quickshell/satin"
 local exec = hl.dsp.exec_cmd
 
--- The blur chosen in Satin's settings.
-local look = (os.getenv("XDG_STATE_HOME") or home .. "/.local/state") .. "/satin/look.lua"
-local f = io.open(look)
-if f then
-    f:close()
-    local ok, err = pcall(dofile, look)
-    if not ok then print("satin/look.lua failed: " .. tostring(err)) end
+-- Blur, transparency and displays chosen in Satin's settings.
+for _, name in ipairs({ "look.lua", "displays.lua" }) do
+    local path = (os.getenv("SATIN_STATE") or home .. "/.local/state/satin") .. "/" .. name
+    local f = io.open(path)
+    if f then
+        f:close()
+        local ok, err = pcall(dofile, path)
+        if not ok then print("satin/" .. name .. " failed: " .. tostring(err)) end
+    end
 end
 
 -- Satin moves its own windows; a second animation on top would only smear them.

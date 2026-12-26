@@ -23,6 +23,10 @@ Singleton {
         { title: "Clipboard", glyph: "content_paste", words: "clipboard copied stash", act: () => Ui.show("clips") },
         { title: "Take a screenshot", glyph: "screenshot_region", words: "screenshot capture", act: () => root.shoot("area") },
         { title: "Pick a colour", glyph: "colorize", words: "color colour picker", act: () => root.pickColour() },
+        { title: "Calendar", glyph: "calendar_month", words: "calendar month date events", act: () => Ui.show("calendar") },
+        { title: "Displays", glyph: "monitor", words: "displays monitors screens resolution scale", act: () => Ui.show("settings", "", "Monitors") },
+        { title: "Game mode", glyph: "sports_esports", words: "game mode performance", act: () => { Ui.close(); Game.toggle(); } },
+        { title: "See-through windows", glyph: "opacity", words: "transparent transparency opacity windows", act: () => Config.look.seeThrough = !Config.look.seeThrough },
         { title: "Light or dark theme", glyph: "contrast", words: "theme dark light", act: () => Config.look.theme = Theme.dark ? "light" : "dark" },
         ...Power.actions.map(a => ({ title: a.name, glyph: a.icon, words: a.name, act: () => { Ui.close(); Power.run(a.name); } })),
     ]
