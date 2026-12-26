@@ -119,6 +119,9 @@ Singleton {
                 property int seconds: 6
                 property bool codes: true
                 property bool shots: true
+                property bool sound: true
+                property string soundName: "message"
+                property real soundVolume: 0.8
                 property list<string> muted: []
             }
             property JsonObject weather: JsonObject {

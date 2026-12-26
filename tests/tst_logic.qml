@@ -7,6 +7,7 @@ import "../shell/logic/words.js" as Words
 import "../shell/logic/search.js" as Search
 import "../shell/logic/usage.js" as Usage
 import "../shell/logic/displays.js" as Displays
+import "../shell/logic/alerts.js" as Alerts
 
 TestCase {
     name: "logic"
@@ -190,5 +191,19 @@ TestCase {
         compare(Usage.runsOut(Object.assign({}, w, { used: 20 }), 500), -1);
         compare(Usage.main([w, { label: "Opus", used: 99, resetsAt: 1000, length: 1000 }], 0).used, 80);
         compare(Usage.main([], 0), null);
+    }
+
+    function test_alert_sounds() {
+        compare(Alerts.soundPath("bell"), "/usr/share/sounds/freedesktop/stereo/bell.oga");
+        compare(Alerts.soundPath("missing"), "/usr/share/sounds/freedesktop/stereo/message.oga");
+        verify(Alerts.silent(true, {}, "App", "Title"));
+        verify(Alerts.silent(false, { "x-canonical-private-synchronous": "layout" }, "App", "Title"));
+        verify(Alerts.silent(false, { "synchronous": "kbd" }, "App", "Title"));
+        verify(Alerts.silent(false, { "suppress-sound": true }, "App", "Title"));
+        verify(Alerts.silent(false, {}, "Keyboard Layout", "US"));
+        verify(Alerts.silent(false, {}, "Hyprland", "Keyboard layout: English (US)"));
+        verify(!Alerts.silent(false, {}, "Discord", "Alex"));
+        verify(!Alerts.silent(false, { "suppress-sound": false }, "Mail", "Re: keyboard layout tips"));
+        verify(!Alerts.silent(false, null, "Signal", "Hi"));
     }
 }

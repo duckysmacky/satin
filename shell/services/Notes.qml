@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
 import qs.config
+import "../logic/alerts.js" as Alerts
 import "../logic/words.js" as Words
 
 Singleton {
@@ -15,7 +16,16 @@ Singleton {
     property var code: null       // { code, from, copied }
     property bool held: false     // the pointer is on the toast
     property int own: -1
+    property real lastSound: 0
+    readonly property var sounds: Alerts.SOUNDS
     readonly property bool quiet: Config.alerts.quiet || Timers.focus || Game.on && Config.game.quiet
+
+    function playSound(key) {
+        const volume = Math.min(1, Math.max(0, Config.alerts.soundVolume));
+        if (volume <= 0) return;
+        const path = Alerts.soundPath(key ?? Config.alerts.soundName);
+        Quickshell.execDetached(["pw-play", "--media-role", "Notification", "--volume", String(volume), path]);
+    }
 
     function plain(s) { return s.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").trim(); }
 
@@ -92,7 +102,14 @@ Singleton {
                 forget.interval = 45000;
                 forget.restart();
             }
-            if (!n.lastGeneration && (!root.quiet || item.critical)) root.show(item);
+            if (!n.lastGeneration && (!root.quiet || item.critical)) {
+                root.show(item);
+                const now = Date.now();
+                if (Config.alerts.sound && !Alerts.silent(n.transient, n.hints, item.app, item.title) && now - root.lastSound >= 500) {
+                    root.lastSound = now;
+                    root.playSound();
+                }
+            }
         }
     }
     Timer {
