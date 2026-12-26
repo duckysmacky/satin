@@ -116,13 +116,13 @@ Singleton {
                 property list<string> muted: []
             }
             property JsonObject weather: JsonObject {
-                property string town: "Vienna"
-                property real latitude: 48.2085
-                property real longitude: 16.3721
+                property string town: ""
+                property real latitude: 0
+                property real longitude: 0
                 property bool fahrenheit: false
             }
             property JsonObject feeds: JsonObject {
-                property string github: "duckysmacky"
+                property string github: ""
                 property bool clipboard: true
             }
             property JsonObject ai: JsonObject {
