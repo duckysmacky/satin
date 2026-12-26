@@ -37,7 +37,7 @@ PanelWindow {
         const x = Math.min(Math.max(home.x + (home.width - w) / 2, 8), screen.width - w - 8);
         return Qt.rect(Math.round(x), bottom ? screen.height - 70 - h : 70, w, h);
     }
-    onTargetChanged: if (wanted && what) place(target)
+    onTargetChanged: if (wanted && what && !waiting) place(target)
 
     // `Ui.panelWidth` moves the neighbours, and those decide about the target.
     onFullChanged: if (wanted) Ui.panelWidth = full.width
@@ -55,6 +55,7 @@ PanelWindow {
         const turning = closing;
         closing = false;
         gone.stop();
+        rest.stop();
         what = Ui.open;
         panel.setSource(Qt.resolvedUrl(({ home: "Home", quick: "Quick", start: "Start", clips: "Clips", weather: "Weather", cpu: "Load", memory: "Load", disk: "Load", ai: "Ai",
             github: "Github", shot: "Shot", settings: "../settings/Settings", switcher: "Switcher" })[what] + "Panel.qml"), { screen: screen });
@@ -69,15 +70,28 @@ PanelWindow {
         }
         attached = grows;
         from = Ui.island;
-        Ui.attached = grows ? screen.name + "/" + Ui.island : "";
+        body.opacity = 0;
+        if (!fresh || turning) return go();
+        // The island stays until this window is really on the screen.
+        waiting = true;
+        late.restart();
+    }
+    property bool waiting: false
+    Connections { target: glass.Window.window; enabled: root.waiting; function onFrameSwapped() { root.go(); } }
+    Timer { id: late; interval: 150; onTriggered: if (root.waiting) root.go() }
+
+    function go() {
+        waiting = false;
+        if (!wanted) return;
+        Ui.attached = attached ? screen.name + "/" + from : "";
         glass.opacity = 1;
         place(target);
-        body.opacity = 0;
         show.restart();
     }
     function leave() {
         if (!what) return;
         closing = true;
+        waiting = false;
         show.stop();
         body.opacity = 0;
         if (attached && bar) place(bar.rectOf(from));
@@ -89,14 +103,22 @@ PanelWindow {
     }
     Timer {
         id: gone
-        interval: Motion.on ? Motion.time(root.attached ? 330 : 150) : 1
+        interval: Motion.on ? Motion.time(root.attached ? 270 : 150) : 1
+        onTriggered: {
+            if (Ui.attached.startsWith(root.modelData.name + "/")) Ui.attached = "";
+            if (!Ui.open) Ui.panelWidth = 0;
+            rest.restart();
+        }
+    }
+    // By now the island is back underneath.
+    Timer {
+        id: rest
+        interval: 40
         onTriggered: {
             root.closing = false;
             root.what = "";
             root.moving = false;
             panel.source = "";
-            if (Ui.attached.startsWith(root.modelData.name + "/")) Ui.attached = "";
-            if (!Ui.open) Ui.panelWidth = 0;
         }
     }
     SequentialAnimation {
@@ -117,10 +139,12 @@ PanelWindow {
         Region { item: root.wanted ? glass : null }
         Region { item: root.menu ? list : null }
     }
-    BackgroundEffect.blurRegion: Config.look.glass === "live" ? blurred : null
+    // Hyprland takes an empty region for the whole window.
+    readonly property bool solid: what !== "" && glass.opacity > 0.4
+    BackgroundEffect.blurRegion: Config.look.glass === "live" && (solid || menu) ? blurred : null
     Region {
         id: blurred
-        Region { x: Math.round(glass.x); y: Math.round(glass.y); width: root.what && glass.opacity > 0.4 ? Math.round(glass.width) : 0; height: Math.round(glass.height); radius: Math.round(glass.radius) }
+        Region { x: Math.round(glass.x); y: Math.round(glass.y); width: root.solid ? Math.round(glass.width) : 0; height: Math.round(glass.height); radius: Math.round(glass.radius) }
         Region { x: Math.round(list.x); y: Math.round(list.y); width: root.menu ? Math.round(list.width) : 0; height: Math.round(list.height); radius: list.radius }
     }
 

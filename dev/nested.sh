@@ -36,6 +36,8 @@ start)
         HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl eval "hl.monitor({ output = \"T$n\", mode = \"$size\", position = \"auto\", scale = 1 })" > /dev/null
         HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl output create headless "T$n" > /dev/null
     done
+    # The window of the nested session itself; hidden, it would never draw and hang screenshots.
+    HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl eval 'hl.monitor({ output = "WAYLAND-1", disabled = true })' > /dev/null
     echo "$sig on $(cat "$state/display")"
     ;;
 run)

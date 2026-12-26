@@ -27,7 +27,7 @@ Singleton {
 
     readonly property string art: player?.trackArtUrl ?? ""
     onArtChanged: fetch()
-    onPlayerChanged: if (player) latest = player
+    onPlayerChanged: Qt.callLater(() => { if (player) latest = player; })
 
     function fetch() {
         if (!/^https?:/.test(art)) { cover = art; return; }

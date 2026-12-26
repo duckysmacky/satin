@@ -37,7 +37,7 @@ Singleton {
 
     readonly property real hue: Color.hsl(accent).h
     // White glass needs more body than black, or a dark wallpaper makes it look dirty.
-    readonly property real strength: Config.look.glass === "solid" ? 1 : dark ? Config.look.tint : 1 - (1 - Config.look.tint) * 0.62
+    readonly property real strength: Config.look.glass === "solid" ? 1 : dark ? Config.look.tint : 1 - (1 - Config.look.tint) * 0.45
     readonly property color tintTop: dark ? Qt.hsla(hue, 0.16, 0.075, strength) : Qt.hsla(hue, 0.30, 0.97, strength)
     readonly property color tintBottom: dark ? Qt.hsla(hue, 0.20, 0.055, Math.min(1, strength + 0.08)) : Qt.hsla(hue, 0.32, 0.928, Math.min(1, strength + 0.06))
 

@@ -55,7 +55,7 @@ Hot {
         id: media
         Line {
             leftPadding: 8
-            Photo { anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 9; source: Media.cover; Icon { anchors.centerIn: parent; visible: parent.status !== Image.Ready; name: "music_note"; size: 17; color: Theme.dim } }
+            Photo { id: cover; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 9; source: Media.cover; Icon { anchors.centerIn: parent; visible: cover.status !== Image.Ready; name: "music_note"; size: 17; color: Theme.dim } }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(210, Math.max(60, Math.ceil(name.natural), Math.ceil(by.implicitWidth)))

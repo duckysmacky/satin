@@ -9,12 +9,18 @@ Shape {
     property real line: 2.4
     property color color: Theme.accent
     property color track: Theme.track
-    property real shown: value
+    property real shown: 0
 
     implicitWidth: 24
     implicitHeight: 24
     preferredRendererType: Shape.CurveRenderer
-    Behavior on shown { enabled: Motion.on; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    // Small steps come all the time and are not worth sixty frames a second.
+    onValueChanged: {
+        turn.stop();
+        if (Motion.on && Math.abs(value - shown) > 0.04) turn.start();
+        else shown = value;
+    }
+    NumberAnimation { id: turn; target: root; property: "shown"; to: root.value; duration: 300; easing.type: Easing.OutCubic }
 
     ShapePath {
         strokeWidth: root.line

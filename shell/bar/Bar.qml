@@ -63,7 +63,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: Config.bar.autoHide || !Config.bar.reserve ? 0 : strip
     mask: Region { item: root.out ? reachable : edge }
-    BackgroundEffect.blurRegion: Config.look.glass === "live" ? blurred : null
+    // Hyprland takes an empty region for the whole window.
+    BackgroundEffect.blurRegion: Config.look.glass === "live" && regions.some(r => r.width > 0 && r.y < height && r.y + r.height > 0) ? blurred : null
 
     Component.onCompleted: Ui.bars = Object.assign({}, Ui.bars, { [screen.name]: root })
     Component.onDestruction: { const b = Object.assign({}, Ui.bars); delete b[modelData.name]; Ui.bars = b; }

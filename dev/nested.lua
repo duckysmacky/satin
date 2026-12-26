@@ -7,3 +7,4 @@ hl.config({
     decoration = { rounding = 10 },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
+hl.layer_rule({ match = { namespace = "satin-.*" }, no_anim = true })

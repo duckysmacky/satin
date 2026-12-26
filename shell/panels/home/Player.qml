@@ -14,11 +14,12 @@ Card {
     Component.onDestruction: Media.watchers--
 
     Photo {
+        id: cover
         x: 12; y: 12
         width: 92; height: 92
         radius: 13
         source: Media.cover
-        Icon { anchors.centerIn: parent; visible: parent.status !== Image.Ready; name: "music_note"; size: 34; color: Theme.faint }
+        Icon { anchors.centerIn: parent; visible: cover.status !== Image.Ready; name: "music_note"; size: 34; color: Theme.faint }
     }
     Rolling { x: 118; y: 12; width: parent.width - x - 48; text: Media.title; size: 14.5 }
     Txt { x: 118; y: 32; width: parent.width - x - 48; text: Media.artist; size: 12.5; color: Theme.dim }
