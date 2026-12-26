@@ -63,6 +63,9 @@ Singleton {
                 property string font: ""               // empty picks the best one installed
                 property string motion: "springy"      // springy, calm, off
                 property string speed: "normal"        // relaxed, normal, snappy
+                property bool tintIcons: false         // icons on the bar take the accent
+                property bool seeThrough: false        // all windows, by as much as `windows` says
+                property real windows: 0.8
                 property bool albumColour: true
                 property bool marquee: true
             }

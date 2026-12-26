@@ -20,7 +20,8 @@ A glass desktop shell for Hyprland, built with [Quickshell](https://quickshell.o
   search, clipboard, quick settings, weather, system load.
 - **Window switcher** with live pictures. Type to filter.
 - **Settings window** for all of it, with a choice of nine Hyprland blurs, and glass that shows live windows, only the
-  wallpaper, or nothing at all.
+  wallpaper, or nothing at all. All other windows
+  can be see-through as well.
 - Colours from the wallpaper, dark and light.
 
 Search finds apps, files, settings and actions, and calculates. The calendar understands lines like

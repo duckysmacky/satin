@@ -7,7 +7,7 @@ FocusScope {
 
     property var screen
     readonly property var pages: [
-        { key: "Look", name: "Appearance", icon: "palette", words: "theme dark light glass accent colour color font animation motion speed tint" },
+        { key: "Look", name: "Appearance", icon: "palette", words: "theme dark light glass accent colour color font animation motion speed tint icons windows transparency transparent opacity see-through" },
         { key: "Blur", name: "Blur", icon: "blur_on", words: "blur glass kawase frost acrylic haze aurora drops noise contrast vibrancy passes" },
         { key: "Wallpaper", name: "Wallpaper", icon: "wallpaper", words: "wallpaper background picture folder" },
         { key: "Bar", name: "Bar", icon: "dock_to_bottom", words: "bar islands position edge monitor screen hide icons preview order apps workspaces" },

@@ -38,8 +38,10 @@ Singleton {
         // The panel has to be gone from the picture.
         Quickshell.execDetached(["sh", "-c", "sleep 0.35; exec \"$1\" \"$2\"", "_", Config.scripts + "/screenshot.sh", what]);
     }
-    function pickColour() {
+    // `use` takes the colour; without it, it is copied.
+    function pickColour(use) {
         Ui.close();
+        picker.use = use ?? null;
         picker.running = true;
     }
     function fileActions(path) {
@@ -104,7 +106,14 @@ Singleton {
     }
     Process {
         id: picker
-        command: ["hyprpicker", "-a", "-f", "hex"]
-        stdout: StdioCollector { onStreamFinished: if (/^#[0-9a-f]{6}/i.test(text.trim())) Notes.tell("Colour copied", text.trim(), "colorize") }
+        property var use: null
+        command: ["hyprpicker", ...(use ? [] : ["-a"]), "-f", "hex"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const found = /^#[0-9a-f]{6}/i.exec(text.trim())?.[0];
+                if (picker.use) picker.use(found ?? "");
+                else if (found) Notes.tell("Colour copied", found, "colorize");
+            }
+        }
     }
 }

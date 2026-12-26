@@ -5,7 +5,7 @@ import Quickshell.Io
 import QtQuick
 import qs.config
 
-// Hyprland does the blurring; this tells it how. The same text goes to a file the Hyprland profile loads at start.
+// Hyprland does the blurring and makes windows see-through; this tells it how. The same text goes to a file the Hyprland profile loads at start.
 Singleton {
     id: root
 
@@ -29,7 +29,8 @@ Singleton {
         const b = Config.blur, n = v => String(Number(v.toFixed(4)));
         const variant = variants.includes(b.variant) ? b.variant : "kawase";
         const own = (options[variant] ?? []).map(s => `${s[0]} = ${n(option(variant, s))}`).join(", ");
-        return `hl.config({ decoration = { blur = { enabled = true, size = ${b.size}, passes = ${b.passes}, noise = ${n(b.noise)}, `
+        const windows = Config.look.seeThrough ? n(Config.look.windows) : 1;
+        return `hl.config({ decoration = { active_opacity = ${windows}, inactive_opacity = ${windows}, fullscreen_opacity = 1, blur = { enabled = true, size = ${b.size}, passes = ${b.passes}, noise = ${n(b.noise)}, `
             + `contrast = ${n(b.contrast)}, brightness = ${n(b.brightness)}, vibrancy = ${n(b.vibrancy)}, variant = "${variant}"`
             + (own ? `, ${variant} = { ${own} }` : "") + " } } })";
     }
