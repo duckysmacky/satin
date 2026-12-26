@@ -26,8 +26,7 @@ A glass desktop shell for Hyprland, built with [Quickshell](https://quickshell.o
   unless you keep it.
 - **Game mode** without animations, blur, gaps and notifications, at full speed.
 - **Settings window** for all of it, with a choice of nine Hyprland blurs, and glass that shows live windows, only the
-  wallpaper, or nothing at all. All other windows
-  can be see-through as well.
+  wallpaper, or nothing at all. All other windows can be see-through as well.
 - Colours from the wallpaper, dark and light.
 
 Search finds apps, files, settings and actions, and calculates. The calendar understands lines like
@@ -44,7 +43,7 @@ paru -S --needed quickshell-git awww python jq grim slurp wl-clipboard libnotify
 # optional: music bars, screen recording
 paru -S --needed cava gpu-screen-recorder
 
-git clone <this repository> satin
+git clone https://github.com/duckysmacky/satin.git
 ln -s "$PWD/satin/shell" ~/.config/quickshell/satin
 ```
 
