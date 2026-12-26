@@ -86,7 +86,7 @@ PopupWindow {
                     radius: 13
                     label: modelData.title
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                    onAct: { root.hide(); modelData.activate(); }
+                    onAct: { root.hide(); Apps.focus(modelData); }
                     onClicked: mouse => { if (mouse.button === Qt.MiddleButton) modelData.close(); }
 
                     Txt { x: 10; y: 5; width: parent.width - 42; height: 22; text: card.modelData.title; size: 12; strong: card.modelData.activated }

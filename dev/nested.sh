@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs a command inside a nested Hyprland that is cut off from the live session.
-#   dev/nested.sh start [WxH ...]   start it, with one headless output per size (default 1920x1080)
+#   dev/nested.sh start [WxH ...]   start it, with one headless output per size (default 1920x1080);
+#                                   NESTED_CONFIG=file uses another config than nested.lua
 #   dev/nested.sh run CMD...        run something inside it
 #   dev/nested.sh stop
 set -euo pipefail
@@ -18,7 +19,7 @@ start)
     # NO_SD_*: a nested Hyprland would otherwise overwrite WAYLAND_DISPLAY of the whole user session.
     setsid env HYPRLAND_NO_SD_VARS=1 HYPRLAND_NO_SD_NOTIFY=1 HYPRLAND_NO_SD_TARGET=1 \
         dbus-run-session -- bash -c 'echo "$DBUS_SESSION_BUS_ADDRESS" > "$0/bus"; echo $$ > "$0/pid"; exec Hyprland -c "$1"' \
-        "$state" "$here/nested.lua" > "$state/log" 2>&1 < /dev/null &
+        "$state" "${NESTED_CONFIG:-$here/nested.lua}" > "$state/log" 2>&1 < /dev/null &
 
     for _ in $(seq 50); do
         sig="$(comm -13 <(sort <<< "$before") <(ls "$XDG_RUNTIME_DIR/hypr" | sort) | head -1)"
@@ -50,7 +51,7 @@ stop)
     rm -rf "$state"
     ;;
 *)
-    sed -n '2,5p' "$0"
+    sed -n '2,6p' "$0"
     exit 1
     ;;
 esac

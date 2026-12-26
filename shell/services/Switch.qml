@@ -26,8 +26,10 @@ Singleton {
     function choose(i) {
         const w = windows[i ?? at];
         Ui.close();
-        w?.activate();
+        Apps.focus(w);
     }
+    // Alt was let go. What was typed to filter needs Enter.
+    function done() { if (Ui.open === "switcher" && !filter) choose(); }
     function shut(w) {
         w.close();
         all = all.filter(x => x !== w);

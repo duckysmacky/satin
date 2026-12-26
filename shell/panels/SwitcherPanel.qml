@@ -15,7 +15,14 @@ FocusScope {
     implicitHeight: (Switch.windows.length ? Math.ceil(Switch.windows.length / plan.cols) * plan.h : 120) + 32 + (Switch.filter ? 34 : 0)
     focus: true
 
-    Keys.onReleased: event => { if (event.key === Qt.Key_Alt && !Switch.filter) Switch.choose(); }
+    // The panel opens under a pointer that may just lie there. It chooses only once it moves.
+    property var lying: null
+    function pointed(i, at) {
+        if (!lying) lying = at;
+        else if (Math.abs(at.x - lying.x) + Math.abs(at.y - lying.y) > 3) { lying = Qt.point(-99, -99); Switch.at = i; }
+    }
+
+    Keys.onReleased: event => { if (event.key === Qt.Key_Alt) Switch.done(); }
     Keys.onPressed: event => {
         event.accepted = true;
         const n = plan.cols;
@@ -57,7 +64,7 @@ FocusScope {
                 activeFocusOnTab: false
                 label: modelData.title
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                onPositionChanged: Switch.at = index
+                onPositionChanged: mouse => root.pointed(index, mapToItem(null, mouse.x, mouse.y))
                 onAct: Switch.choose(index)
                 onClicked: mouse => { if (mouse.button === Qt.MiddleButton) Switch.shut(modelData); }
 

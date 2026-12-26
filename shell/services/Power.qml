@@ -27,9 +27,10 @@ Singleton {
     ].filter(m => m.key !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
     readonly property var mode: modes.find(m => m.key === PowerProfiles.profile) ?? modes[1]
 
+    readonly property string locker: "pidof hyprlock || hyprlock -c '" + Quickshell.shellDir + "/hypr/hyprlock.conf'"
     readonly property var actions: [
-        { name: "Lock", icon: "lock", command: ["sh", "-c", "pidof hyprlock || hyprlock"] },
-        { name: "Sleep", icon: "bedtime", command: ["systemctl", "suspend"] },
+        { name: "Lock", icon: "lock", command: ["sh", "-c", locker] },
+        { name: "Sleep", icon: "bedtime", command: ["sh", "-c", "(" + locker + ") & sleep 1; systemctl suspend"] },
         { name: "Log out", icon: "logout", command: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { name: "Restart", icon: "restart_alt", command: ["systemctl", "reboot"] },
         { name: "Shut down", icon: "power_settings_new", command: ["systemctl", "poweroff"] },

@@ -60,15 +60,23 @@ Singleton {
     }
     function url(address) { Quickshell.execDetached(["xdg-open", address]); }
 
+    // An open panel has the keyboard, and when it lets go Hyprland returns to the window from before. Only then ask.
+    property var next: null
+    function focus(w) {
+        next = w ?? null;
+        handover.restart();
+    }
+    Timer { id: handover; interval: 50; onTriggered: { root.next?.activate(); root.next = null; } }
+
     // A click on an app: open it, bring it forward, or go on to its next window.
     function click(t) {
         if (!t.windows.length) return launch(t.entry);
         const at = t.windows.findIndex(w => w.activated);
-        t.windows[(at + 1) % t.windows.length].activate();
+        focus(t.windows[(at + 1) % t.windows.length]);
     }
     function bring(name) {
         const id = idOf(name).toLowerCase();
-        windows.find(w => idOf(w.appId).toLowerCase() === id || w.appId.toLowerCase() === name.toLowerCase())?.activate();
+        focus(windows.find(w => idOf(w.appId).toLowerCase() === id || w.appId.toLowerCase() === name.toLowerCase()));
     }
     function togglePin(id) { Config.bar.pins = Config.toggled(pins, id); }
     function toggleStartPin(id) { Config.bar.startPins = Config.toggled(Config.bar.startPins, id); }

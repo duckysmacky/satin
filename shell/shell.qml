@@ -26,10 +26,16 @@ ShellRoot {
     Key { name: "clips"; description: "Clipboard"; onPressed: Ui.toggle("clips") }
     Key { name: "settings"; description: "Settings"; onPressed: Ui.toggle("settings") }
     Key { name: "switch"; description: "Next window"; onPressed: Switch.step(1) }
+    Key { name: "todo"; description: "To-do"; onPressed: Ui.toggle("home", "", "todo") }
+    Key { name: "power"; description: "Power"; onPressed: Ui.toggle("quick", "", "power") }
+    Key { name: "wallpapers"; description: "Wallpapers"; onPressed: Ui.toggle("settings", "", "Wallpaper") }
     Key { name: "switchBack"; description: "Previous window"; onPressed: Switch.step(-1) }
+    Key { name: "switchDone"; onPressed: Switch.done(); onReleased: Switch.done() }
     Key { name: "brightnessUp"; onPressed: Display.step(0.05) }
     Key { name: "brightnessDown"; onPressed: Display.step(-0.05) }
     Key { name: "theme"; onPressed: Config.look.theme = Theme.dark ? "light" : "dark" }
+    Key { name: "bar"; onPressed: Config.bar.autoHide = !Config.bar.autoHide }
+    Key { name: "clearNotes"; onPressed: Notes.clear() }
     Key { name: "colour"; onPressed: Search.pickColour() }
 
     IpcHandler {
@@ -38,7 +44,6 @@ ShellRoot {
         function open(panel: string, page: string): void { Ui.show(panel, "", page); }
         function close(): void { Ui.close(); }
         function shot(path: string): void { Stash.addShot(path); }
-        function clearNotifications(): void { Notes.clear(); }
     }
 
     // Services that have something to do before anybody asks.

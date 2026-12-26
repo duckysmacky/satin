@@ -6,7 +6,7 @@ import qs.services as S
 Page {
     id: root
 
-    Component.onCompleted: S.Wallpaper.list()
+    Component.onCompleted: { S.Wallpaper.look(); S.Wallpaper.list(); }
 
     Line { title: "Folder"; of: Config.wallpaper; key: "folder"; hint: "~/Pictures/Wallpapers" }
     Note { visible: !S.Wallpaper.found.length; text: "No pictures in " + S.Wallpaper.folder }

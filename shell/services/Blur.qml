@@ -34,7 +34,9 @@ Singleton {
             + (own ? `, ${variant} = { ${own} }` : "") + " } } })";
     }
 
-    onLuaChanged: if (Config.ready) apply.restart()
+    readonly property bool ready: Config.ready
+    onReadyChanged: if (ready) apply.restart()
+    onLuaChanged: if (ready) apply.restart()
 
     Timer {
         id: apply

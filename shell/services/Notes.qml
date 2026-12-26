@@ -62,6 +62,11 @@ Singleton {
             if (Config.alerts.muted.includes(item.app)) return;
 
             n.tracked = true;
+            // What only comments on the moment, like a new keyboard layout, is not worth keeping.
+            if (n.transient || n.hints["x-canonical-private-synchronous"]) {
+                if (Config.alerts.inPill) root.show(item);
+                return;
+            }
             // A program may replace what it said before.
             root.items = [item, ...root.items.filter(i => i.id !== item.id)];
             n.closed.connect(() => {
@@ -85,7 +90,7 @@ Singleton {
         onTriggered: {
             const t = root.toast;
             root.toast = null;
-            if (t?.ref?.transient) root.dismiss(t);
+            if (t?.ref && !root.items.includes(t)) t.ref.dismiss();
         }
     }
     Timer { id: forget; onTriggered: root.code = null }

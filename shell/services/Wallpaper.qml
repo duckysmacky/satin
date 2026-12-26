@@ -32,9 +32,12 @@ Singleton {
                 const wish = Config.wallpaper.path;
                 if (wish && wish !== shown) root.pick(wish);
                 else root.path = shown;
+                if (!shown && again.tries-- > 0) again.start();
             }
         }
     }
+    // At login the daemon may still be on its way.
+    Timer { id: again; property int tries: 10; interval: 700; onTriggered: root.look() }
     Process { id: set }
     Process {
         id: files
