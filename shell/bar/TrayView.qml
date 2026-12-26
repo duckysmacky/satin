@@ -21,6 +21,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 item: modelData
                 tinted: true
+                onAsked: Ui.popupTray(modelData, root.bar.screen.name, mapToItem(null, width / 2, 0).x, root.bar.menuY)
             }
         }
     }

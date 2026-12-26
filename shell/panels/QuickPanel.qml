@@ -110,7 +110,7 @@ FocusScope {
                 spacing: 4
                 Repeater {
                     model: SystemTray.items
-                    TrayButton { required property var modelData; item: modelData }
+                    TrayButton { required property var modelData; item: modelData; onAsked: { const p = mapToItem(null, width / 2, 0); Ui.popupTray(modelData, Ui.screen, p.x, p.y - 4); } }
                 }
             }
             Item {

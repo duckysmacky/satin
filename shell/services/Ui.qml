@@ -11,7 +11,7 @@ Singleton {
     property string open: ""      // "", home, quick, start, clips, weather, calendar, cpu, memory, disk, ai, github, shot, settings, switcher
     property string page: ""      // a page inside of it
     property string screen: ""
-    property var menu: null       // { screen, x, y, items: [{ name, icon, run, bad, checked } | null] }
+    property var menu: null       // { screen, x, y, items: [{ name, icon, run, bad } | null] }, or `tray` instead of `items`
 
     // Bars and panel hosts have to agree on where things are.
     property var bars: ({})       // screen name -> Bar
@@ -40,4 +40,6 @@ Singleton {
     }
     // Coordinates are those of the screen. A null item is a line between groups.
     function popup(items, on, x, y) { menu = { screen: on, x: x, y: y, items: items }; }
+    // The menu of a tray icon.
+    function popupTray(item, on, x, y) { menu = { screen: on, x: x, y: y, tray: item }; }
 }

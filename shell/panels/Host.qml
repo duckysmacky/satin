@@ -42,6 +42,7 @@ PanelWindow {
     // `Ui.panelWidth` moves the neighbours, and those decide about the target.
     onFullChanged: if (wanted) Ui.panelWidth = full.width
     onWantedChanged: wanted ? enter() : leave()
+    onMenuChanged: if (!menu && wanted) body.forceActiveFocus()
     Connections { target: Ui; function onOpenChanged() { if (root.wanted && root.what !== Ui.open) root.enter(); } }
 
     function place(r) {

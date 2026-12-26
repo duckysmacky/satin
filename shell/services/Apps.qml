@@ -35,6 +35,11 @@ Singleton {
         if (!Config.bar.ownApps) return tasks;
         return tasks.map(t => Object.assign({}, t, { windows: t.windows.filter(w => w.screens.some(s => s?.name === screen)) })).filter(t => t.windows.length || pins.includes(t.id));
     }
+    // Some programs give a folder along with the name of the icon.
+    function trayIcon(item) {
+        const at = item.icon.indexOf("?path=");
+        return at < 0 ? item.icon : "file://" + item.icon.slice(at + 6) + "/" + item.icon.slice(0, at).replace(/^image:\/\/icon\//, "");
+    }
     function entryOf(appId) { return appId ? DesktopEntries.byId(appId) ?? DesktopEntries.heuristicLookup(appId) : null; }
     function idOf(appId) { return entryOf(appId)?.id ?? appId; }
     function task(id) {

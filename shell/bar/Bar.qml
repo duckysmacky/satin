@@ -52,10 +52,8 @@ PanelWindow {
         Config.bar.order = order;
         Config.bar.sides = Object.assign({}, Config.bar.sides, { [key]: to.side });
     }
-    function menu(items, item, x) {
-        const p = item.mapToItem(null, x ?? item.width / 2, 0);
-        Ui.popup(items, screen.name, p.x, bottom ? top + line - pillHeight / 2 - 8 : line + pillHeight / 2 + 8);
-    }
+    readonly property real menuY: bottom ? top + line - pillHeight / 2 - 8 : line + pillHeight / 2 + 8
+    function menu(items, item, x) { Ui.popup(items, screen.name, item.mapToItem(null, x ?? item.width / 2, 0).x, menuY); }
 
     screen: modelData
     color: "transparent"
