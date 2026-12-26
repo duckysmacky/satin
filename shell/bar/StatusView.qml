@@ -44,7 +44,7 @@ Item {
             Txt { visible: Power.battery !== null; text: Power.percent + "%"; size: 12.5; color: Power.low ? Theme.bad : Theme.dim; height: parent.height }
         }
         Part {
-            opens: "home"
+            opens: "calendar"
             label: Qt.formatDate(Clock.now, "dddd, d MMMM") + ", " + Clock.time
             Txt { text: Qt.formatDate(Clock.now, "ddd d"); color: Theme.dim; height: parent.height }
             Txt { text: Clock.time; strong: true; size: 13.5; height: parent.height }

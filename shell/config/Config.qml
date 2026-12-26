@@ -98,7 +98,6 @@ Singleton {
                 property bool stash: true
                 property bool todo: true
                 property bool notifications: true
-                property bool calendar: true
                 property int focusMinutes: 25
             }
             property JsonObject search: JsonObject {

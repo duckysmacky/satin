@@ -19,7 +19,7 @@ Hot {
         if (kind === "toast") Notes.open(Notes.toast);
         else if (kind === "code") Notes.copyCode();
         else if (kind === "shot") Ui.toggle("shot", bar.screen.name);
-        else Ui.toggle("home", bar.screen.name);
+        else Ui.toggle(kind === "next" ? "calendar" : "home", bar.screen.name);
     }
     onClicked: mouse => { if (mouse.button === Qt.MiddleButton && Media.player) Media.player.togglePlaying(); }
     onContainsMouseChanged: { Pill.hovered = containsMouse; Notes.held = containsMouse && kind === "toast"; }

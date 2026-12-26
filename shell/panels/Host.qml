@@ -57,7 +57,7 @@ PanelWindow {
         gone.stop();
         rest.stop();
         what = Ui.open;
-        panel.setSource(Qt.resolvedUrl(({ home: "Home", quick: "Quick", start: "Start", clips: "Clips", weather: "Weather", cpu: "Load", memory: "Load", disk: "Load", ai: "Ai",
+        panel.setSource(Qt.resolvedUrl(({ home: "Home", quick: "Quick", start: "Start", clips: "Clips", weather: "Weather", calendar: "Calendar", cpu: "Load", memory: "Load", disk: "Load", ai: "Ai",
             github: "Github", shot: "Shot", settings: "../settings/Settings", switcher: "Switcher" })[what] + "Panel.qml"), { screen: screen });
         Ui.panelWidth = full.width;
 

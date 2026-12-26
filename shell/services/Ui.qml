@@ -8,7 +8,7 @@ import QtQuick
 Singleton {
     id: root
 
-    property string open: ""      // "", home, quick, start, clips, weather, cpu, memory, disk, ai, github, shot, settings, switcher
+    property string open: ""      // "", home, quick, start, clips, weather, calendar, cpu, memory, disk, ai, github, shot, settings, switcher
     property string page: ""      // a page inside of it
     property string screen: ""
     property var menu: null       // { screen, x, y, items: [{ name, icon, run, bad, checked } | null] }
@@ -18,7 +18,7 @@ Singleton {
     property string attached: ""  // "screen/island" whose glass is a panel right now
     property real panelWidth: 0
 
-    readonly property var islands: ({ home: "pill", shot: "pill", quick: "status", weather: "status", start: "apps", clips: "apps" })
+    readonly property var islands: ({ home: "pill", shot: "pill", quick: "status", weather: "status", calendar: "status", start: "apps", clips: "apps" })
     // Panels of their own in the middle of the screen.
     readonly property bool centred: open === "settings" || open === "switcher"
     readonly property string island: centred || !open ? "" : islands[open] ?? open

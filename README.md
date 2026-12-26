@@ -58,6 +58,7 @@ Only one notification service can run at a time, so stop others such as mako or 
 | `Super+N` | Home panel |
 | `Super+Alt+C` | To-do |
 | `Super+Alt+S` | Quick settings |
+| `Super+Alt+D` | Calendar |
 | `Super+I` | Settings |
 | `Super+W` | Wallpapers |
 | `Alt+Tab`, `Shift+Alt+Tab` | Switch windows |

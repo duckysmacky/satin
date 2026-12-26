@@ -39,11 +39,10 @@ FocusScope {
             Segments { width: parent.width; visible: root.tabs.length > 1; items: root.tabs; current: root.tab; onPicked: key => Ui.page = key }
             Loader {
                 width: parent.width
-                height: 186
+                height: 340
                 visible: root.tabs.length > 0
                 source: root.tab ? ({ notes: "home/NotesTab.qml", stash: "home/StashTab.qml", todo: "home/TodoTab.qml" })[root.tab] : ""
             }
-            Month { width: parent.width; visible: Config.panel.calendar }
         }
     }
 }
