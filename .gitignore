@@ -1,0 +1,6 @@
+__pycache__/
+*.qmlc
+.qmlls.ini
+.context/
+.worktrees/
+graphify-out/
