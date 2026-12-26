@@ -67,16 +67,23 @@ class Stash(unittest.TestCase):
 
 
 class Limits(unittest.TestCase):
-    def test_t3(self):
-        v = {"driver": "claudeAgent", "instanceId": "claudeAgent", "enabled": True, "auth": {"email": "secret"}, "usageLimits": {
-            "checkedAt": "2026-12-26T10:00:00.000Z",
-            "windows": [{"label": "Session", "usedPercent": 42, "windowDurationMins": 300, "resetsAt": "2026-12-26T12:00:00Z"}, {"label": "Opus", "usedPercent": 7}]}}
-        plan = limits.t3(v)
-        self.assertEqual([(w["label"], w["used"], w["length"]) for w in plan["windows"]], [("", 42.0, 18000), ("Opus", 7.0, 0)])
-        self.assertEqual(plan["windows"][0]["resetsAt"], 1798286400)
-        self.assertNotIn("secret", json.dumps(plan))
-        self.assertFalse(limits.t3({**v, "enabled": False}))
-        self.assertFalse(limits.t3({"usageLimits": {"windows": []}}))
+    def test_claude(self):
+        text = """You are currently using your subscription to power your Claude Code usage
+
+Current session: 71% used \u00b7 4h 40m of 5h \u00b7 resets Dec 26, 2pm (Europe/Vienna)
+Current week (all models): 18% used \u00b7 day 2 of 7 \u00b7 resets Jan 2, 10:30am (Europe/Vienna)
+Current week (Opus only): 0% used
+
+Last 24h: 37% used something"""
+        plan = limits.claude({"result": text}, 1798288000)
+        self.assertEqual([(w["label"], w["used"], w["resetsAt"], w["length"]) for w in plan["windows"]],
+                         [("", 71.0, 1798290000, 18000), ("", 18.0, 1798882200, 604800), ("Opus", 0.0, 0, 604800)])
+        self.assertFalse(limits.claude({"result": "Not signed in"}, 0))
+
+    def test_clock_without_a_date(self):
+        now = 1798288000     # 13:26 in Vienna
+        self.assertEqual(limits.clock("resets 2pm (Europe/Vienna)", now), 1798290000)
+        self.assertEqual(limits.clock("resets 12:15am (Europe/Vienna)", now), 1798326900)
 
     def test_codex_takes_the_last_numbers(self):
         line = lambda n: json.dumps({"payload": {"rate_limits": {"primary": {"used_percent": n, "window_minutes": 300, "resets_at": 5000}, "secondary": None}}})
@@ -105,6 +112,7 @@ class Limits(unittest.TestCase):
         os.utime(cache, (0, 0))
         self.assertEqual(limits.ask("x", ["echo", "not json"], parse), {"n": 1})
         os.utime(cache, (0, 0))
+        self.assertEqual(limits.ask("x", ["echo", '{"n": 3}'], parse, True), {"n": 1})
         self.assertEqual(limits.ask("x", ["echo", '{"n": 3}'], parse), {"n": 3})
 
 

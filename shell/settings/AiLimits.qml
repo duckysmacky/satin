@@ -10,10 +10,9 @@ Page {
     Check { title: "Numbers on the bar"; of: Config.ai; key: "numbers" }
     Check { title: "Logos on the bar"; of: Config.ai; key: "icons" }
     Check { title: "Logos in the panel"; of: Config.ai; key: "panelIcons" }
-    Check { title: "Antigravity and GitHub Copilot"; sub: "Asks online every ten minutes, through agy and gh"; of: Config.ai; key: "online" }
 
     Section { text: "Accounts" }
-    Note { visible: !Limits.accounts.length; text: "None found. Codex and T3 Code leave their limits on this computer, Antigravity and Copilot need agy and gh to be signed in." }
+    Note { text: Limits.accounts.length ? "Asked every ten minutes. One that is off is left alone." : "None found. Claude, Codex, Antigravity and GitHub Copilot show up when claude, codex, agy or gh is signed in." }
     Repeater {
         model: Limits.accounts
         Option {

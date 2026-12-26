@@ -18,11 +18,11 @@ Singleton {
     // What to show for a limit of which `used` per cent are gone, 0-1.
     function part(used) { return left ? 1 - used / 100 : used / 100; }
     function load() { read.running = true; }
-    Connections { target: Config.ai; function onOnlineChanged() { root.load(); } }
+    Connections { target: Config.ai; function onHiddenChanged() { root.load(); } }
 
     Process {
         id: read
-        command: ["python3", Config.scripts + "/limits.py", ...(Config.ai.online ? ["online"] : [])]
+        command: ["python3", Config.scripts + "/limits.py", ...Config.ai.hidden]
         environment: ({ SATIN_STATE: Config.state })
         stdout: StdioCollector {
             onStreamFinished: {

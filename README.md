@@ -21,7 +21,7 @@ A glass desktop shell for Hyprland, built with [Quickshell](https://quickshell.o
 - **Panels** that grow out of their island: home (player, timer, notifications, stash, to-do), Start and search,
   clipboard, quick settings, calendar, weather, system load.
 - **Window switcher** with live pictures. Type to filter.
-- **AI limits** of Claude, Codex, Antigravity, GitHub Copilot and what else T3 Code knows about.
+- **AI limits** of Claude, Codex, Antigravity and GitHub Copilot.
 - **Displays**: arrangement, resolution, refresh rate, scale, rotation and mirroring. A change goes back by itself
   unless you keep it.
 - **Game mode** without animations, blur, gaps and notifications, at full speed.
@@ -97,8 +97,8 @@ qs -p ~/.config/quickshell/satin ipc call satin toggle home
 Weather comes from Open-Meteo and contributions from the public GitHub profile page. Both can be switched off under
 Settings > Weather and feeds.
 
-The limits of Claude and Codex are read from files on this computer. Antigravity and GitHub Copilot leave none, so
-their own programs, `agy` and `gh`, are asked every ten minutes if they are installed. Settings > AI limits has a switch.
+Codex leaves its limits on this computer. For Claude, Antigravity and GitHub Copilot, their own programs `claude`, `agy`
+and `gh` are asked every ten minutes if they are installed. Settings > AI limits switches off each of them.
 
 ## Development
 

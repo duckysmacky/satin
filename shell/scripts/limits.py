@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """AI plan limits as a JSON list of accounts.
 
-limits.py          from what T3 Code and Codex leave on this computer
-limits.py online   also from Antigravity and GitHub Copilot, asked through their own programs, `agy` and `gh`
+limits.py [ID ...]   asks nobody about the accounts with these ids
 
-Only names and numbers are printed; whatever else those sources hold stays there.
+Codex leaves its limits on this computer. Claude, Antigravity and GitHub Copilot are asked through their own programs,
+`claude`, `agy` and `gh`. Only names and numbers are printed; whatever else those sources hold stays there.
 """
 import json
 import os
@@ -13,15 +13,16 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 HOME = Path.home()
-MAKERS = {"claudeAgent": "Claude", "opencode": "OpenCode"}
 STATE = Path(os.environ.get("SATIN_STATE") or HOME / ".local/state/satin")
 PATIENCE = 600     # seconds until a program is asked again
 LENGTHS = {"5h": 18000, "daily": 86400, "weekly": 604800}
-WHOLE = {"", "Session", "Weekly", "Monthly", "Overall"}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
 def moment(v):
@@ -33,24 +34,34 @@ def moment(v):
         return 0
 
 
-def t3(v):
-    limits = v.get("usageLimits") or {}
-    if v.get("enabled") is False or not limits.get("windows"):
-        return None
-    driver = v.get("driver") or ""
-    maker = MAKERS.get(driver, driver[:1].upper() + driver[1:])
-    windows = [
-        {
-            "label": "" if (w.get("label") or "") in WHOLE else w["label"],
-            "used": float(w["usedPercent"]),
-            "resetsAt": moment(w.get("resetsAt")),
-            "length": int((w.get("windowDurationMins") or 0) * 60),
-        }
-        for w in limits["windows"]
-        if isinstance(w.get("usedPercent"), (int, float))
-    ]
-    return windows and {"id": v.get("instanceId") or driver, "name": v.get("displayName") or maker, "maker": maker, "windows": windows,
-                        "seen": moment(limits.get("checkedAt"))}
+def clock(text, now):
+    """The next time it is "Dec 31, 10:30pm (Europe/Vienna)" or, today or tomorrow, "2pm (Europe/Vienna)"."""
+    m = re.search(r"(?:([A-Z][a-z]{2}) (\d+)\D+?)?(\d+)(?::(\d+))?(am|pm) \(([^)]+)\)", text)
+    if not m:
+        return 0
+    month, day, hour, minute, half, zone = m.groups()
+    now = datetime.fromtimestamp(now, ZoneInfo(zone))
+    at = now.replace(hour=int(hour) % 12 + 12 * (half == "pm"), minute=int(minute or 0), second=0, microsecond=0)
+    # A little in the past is the moment it is being reset.
+    past = now - timedelta(hours=1)
+    if month:
+        at = at.replace(month=MONTHS.index(month) + 1, day=int(day))
+        if at < past:
+            at = at.replace(year=at.year + 1)
+    elif at < past:
+        at += timedelta(days=1)
+    return int(at.timestamp())
+
+
+def claude(v, seen):
+    """The answer of `claude -p /usage`, which is meant for people."""
+    windows = []
+    for line in v["result"].splitlines():
+        m = re.match(r"Current (session|week)(?: \(([^)]*)\))?: ([\d.]+)% used(.*)", line)
+        if m:
+            label = "" if m[2] in (None, "all models") else re.sub(r" only$", "", m[2])
+            windows.append({"label": label, "used": float(m[3]), "resetsAt": clock(m[4], seen), "length": LENGTHS["5h" if m[1] == "session" else "weekly"]})
+    return windows and {"id": "claude", "name": "Claude", "maker": "Claude", "windows": windows, "seen": int(seen)}
 
 
 def codex(lines, seen):
@@ -107,8 +118,8 @@ def copilot(v, seen):
     return windows and {"id": "copilot", "name": "GitHub Copilot", "maker": "Copilot", "windows": windows, "seen": int(seen)}
 
 
-def ask(name, command, parse):
-    """Asks a program, or takes its last answer when that is still fresh or there is no new one."""
+def ask(name, command, parse, quiet=False):
+    """Asks a program, or takes its last answer when that is still fresh, there is no new one, or it should be left alone."""
     if not shutil.which(command[0]):
         return None
     cache = STATE / f"limits-{name}.json"
@@ -116,47 +127,45 @@ def ask(name, command, parse):
         old, age = json.loads(cache.read_text()), time.time() - cache.stat().st_mtime
     except (OSError, ValueError):
         old, age = None, PATIENCE
-    if 0 <= age < PATIENCE:
+    if quiet or 0 <= age < PATIENCE:
         return old
+    STATE.mkdir(parents=True, exist_ok=True)
     try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+        done = subprocess.run(command, capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL, cwd=STATE)
         old = parse(json.loads(done.stdout), time.time()) or old
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
         pass
     # Written after a failure too, so that a program that is signed out is not asked all the time.
-    STATE.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(old))
     return old
 
 
-def read(online=False):
-    out = {}
-
-    def keep(plan):
-        if plan and (plan["id"] not in out or plan["seen"] > out[plan["id"]]["seen"]):
-            out[plan["id"]] = plan
-
-    for f in sorted((HOME / ".t3/caches").glob("*.json")):
-        try:
-            v = json.loads(f.read_text())
-            keep(t3(v) if isinstance(v, dict) else None)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            continue
-
+def own():
+    """What the last sessions of Codex say."""
     sessions = sorted((HOME / ".codex/sessions").glob("*/*/*/*.jsonl"), key=lambda f: f.stat().st_mtime)
     for f in reversed(sessions[-5:]):
         with f.open("rb") as h:
             h.seek(max(0, f.stat().st_size - 1_000_000))
             plan = codex(h.read().decode(errors="replace").splitlines(), f.stat().st_mtime)
         if plan:
-            keep(plan)
-            break
+            return plan
+    return None
 
-    if online:
-        keep(ask("antigravity", ["agy", "--log-file", os.devnull, "usage", "--json"], antigravity))
-        keep(ask("copilot", ["gh", "api", "copilot_internal/user"], copilot))
-    return list(out.values())
+
+# No settings and servers, or it would start all of the user's hooks; and no session that shows up in the history.
+CLAUDE = ["claude", "-p", "/usage", "--output-format", "json", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""]
+
+
+def read(quiet=()):
+    with ThreadPoolExecutor() as pool:
+        plans = [
+            pool.submit(ask, "claude", CLAUDE, claude, "claude" in quiet),
+            pool.submit(own),
+            pool.submit(ask, "antigravity", ["agy", "--log-file", os.devnull, "usage", "--json"], antigravity, "antigravity" in quiet),
+            pool.submit(ask, "copilot", ["gh", "api", "copilot_internal/user"], copilot, "copilot" in quiet),
+        ]
+        return [p.result() for p in plans if p.result()]
 
 
 if __name__ == "__main__":
-    json.dump(read("online" in sys.argv[1:]), sys.stdout)
+    json.dump(read(sys.argv[1:]), sys.stdout)

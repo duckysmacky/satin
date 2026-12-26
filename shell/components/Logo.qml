@@ -9,7 +9,7 @@ Item {
     property string maker
     property real size: 16
     property color color: Theme.bar(({ Claude: "#d97757" })[maker] ?? Theme.text)
-    readonly property bool known: ["Claude", "Codex", "Copilot", "Antigravity", "OpenCode", "Cursor", "Grok", "Gemini"].includes(maker)
+    readonly property bool known: ["Claude", "Codex", "Copilot", "Antigravity"].includes(maker)
 
     implicitWidth: size
     implicitHeight: size
