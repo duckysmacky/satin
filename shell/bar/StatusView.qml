@@ -48,7 +48,7 @@ Item {
             opens: "calendar"
             label: Qt.formatDate(Clock.now, "dddd, d MMMM") + ", " + Clock.time
             Txt { text: Qt.formatDate(Clock.now, "ddd d"); color: Theme.dim; height: parent.height }
-            Txt { text: Clock.time; strong: true; size: 13.5; height: parent.height }
+            Txt { text: Clock.time; strong: true; height: parent.height }
         }
     }
 }
