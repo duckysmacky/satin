@@ -138,7 +138,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: wanted || menu ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: Region {
         Region { item: root.wanted ? glass : null }
-        Region { item: root.menu ? list : null }
+        Region { x: Math.round(list.x); y: Math.round(list.y); width: root.menu ? Math.round(list.width) : 0; height: Math.round(list.height) }
     }
     // Hyprland takes an empty region for the whole window.
     readonly property bool solid: what !== "" && glass.opacity > 0.4

@@ -15,7 +15,8 @@ Glass {
     readonly property var items: tray ? (levels.last?.children.values ?? []).map(entryOf) : menu?.items ?? []
     // Without any of them the text moves to the edge.
     readonly property bool icons: items.some(i => i && (i.icon || i.picture))
-    readonly property bool above: (menu?.y ?? 0) > (screen?.height ?? 0) / 2
+    readonly property bool above: menu?.above ?? (menu?.y ?? 0) > (screen?.height ?? 0) / 2
+    readonly property real room: Math.max(0, above ? (menu?.y ?? 0) - 8 : (screen?.height ?? 0) - (menu?.y ?? 0) - 8)
     onTrayChanged: trail = []
 
     function entryOf(e) {
@@ -48,9 +49,9 @@ Glass {
     still: true
     radius: 16
     width: Math.min(360, Math.max(176, 12 + (icons ? 40 : 12) + Math.ceil(Math.max(0, ...items.map(i => i ? letters.advanceWidth(i.name) + (i.more ? 34 : 18) : 0)))))
-    height: Math.min((screen?.height ?? 0) - 16, rows.y + rows.implicitHeight + 12)
+    height: Math.min(room, rows.y + rows.implicitHeight + 12)
     x: Math.round(Math.min(Math.max((menu?.x ?? 0) - width / 2, 8), (screen?.width ?? 0) - width - 8))
-    y: Math.round(Math.max(8, Math.min(above ? menu.y - height : menu?.y ?? 0, (screen?.height ?? 0) - height - 8)))
+    y: Math.round(Math.max(8, Math.min(above ? (menu?.y ?? 0) - height : menu?.y ?? 0, (screen?.height ?? 0) - height - 8)))
     origin: Qt.point(x, y)
     focus: visible
     Keys.onEscapePressed: trail.length ? trail = trail.slice(0, -1) : Ui.open ? Ui.menu = null : Ui.close()

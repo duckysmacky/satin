@@ -17,8 +17,9 @@ Page {
 
     function pick(item, choices) {
         const p = item.mapToItem(null, item.width / 2, 0);
-        const below = p.y < Ui.bars[Ui.screen]?.screen.height / 2;
-        Ui.popup(choices, Ui.screen, p.x, below ? p.y + item.height + 4 : p.y - 4);
+        const h = Quickshell.screens.find(s => s.name === Ui.screen)?.height ?? 0;
+        const below = p.y + item.height / 2 < h / 2;
+        Ui.popup(choices, Ui.screen, p.x, below ? p.y + item.height + 4 : p.y - 4, !below);
     }
     function percent(s) { return Math.round(s * 100) + "%"; }
 
@@ -115,7 +116,7 @@ Page {
                 id: size
                 text: root.m ? root.m.w + " x " + root.m.h : ""
                 onAct: {
-                    const seen = root.m.modes.filter((a, i, all) => all.findIndex(b => b.w === a.w && b.h === a.h) === i).sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 14);
+                    const seen = root.m.modes.filter((a, i, all) => all.findIndex(b => b.w === a.w && b.h === a.h) === i).sort((a, b) => b.w * b.h - a.w * a.h);
                     root.pick(size, seen.map(v => ({ name: v.w + " x " + v.h, icon: v.w === root.m.w && v.h === root.m.h ? "check" : "", run: () => {
                         const best = root.m.modes.filter(o => o.w === v.w && o.h === v.h).sort((a, b) => b.rate - a.rate)[0];
                         Displays.change(root.m.name, { w: v.w, h: v.h, rate: best.rate, scale: Logic.nearest(Logic.scales(v.w, v.h), root.m.scale) });

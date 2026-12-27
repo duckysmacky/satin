@@ -39,7 +39,7 @@ Singleton {
         open = "";
     }
     // Coordinates are those of the screen. A null item is a line between groups.
-    function popup(items, on, x, y) { menu = { screen: on, x: x, y: y, items: items }; }
+    function popup(items, on, x, y, above) { menu = { screen: on, x: x, y: y, items: items, above: above }; }
     // The menu of a tray icon.
     function popupTray(item, on, x, y) { menu = { screen: on, x: x, y: y, tray: item }; }
 }

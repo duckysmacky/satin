@@ -41,9 +41,9 @@ PopupWindow {
         gravity: root.bar.bottom ? Edges.Top : Edges.Bottom
         adjustment: PopupAdjustment.SlideX
     }
-    mask: Region { item: box }
+    mask: Region { x: Math.round(box.x); y: Math.round(box.y); width: Math.round(box.width); height: Math.round(box.height) }
     BackgroundEffect.blurRegion: Theme.glass === "live" ? region : null
-    Region { id: region; item: box; radius: box.radius }
+    Region { id: region; x: Math.round(box.x); y: Math.round(box.y); width: Math.round(box.width); height: Math.round(box.height); radius: box.radius }
 
     Timer {
         id: wait
