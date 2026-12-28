@@ -95,7 +95,7 @@ PanelWindow {
             Accessible.role: Accessible.Notification
             Accessible.name: note.app + ": " + note.title
 
-            Timer { interval: Config.alerts.seconds * 1000; running: !card.leaving && !hover.hovered && !card.note.critical; onTriggered: Notes.over(card.note) }
+            Timer { interval: Config.alerts.seconds * 1000; running: !card.leaving && !hover.hovered && !(card.note.stays ?? card.note.critical); onTriggered: Notes.over(card.note) }
             HoverHandler { id: hover }
             Hot {
                 anchors.fill: parent

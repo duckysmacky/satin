@@ -10,7 +10,7 @@ Singleton {
 
     property string flash: ""     // "volume" or "brightness", for a moment
     property bool hovered: false
-    readonly property string kind: Notes.toast ? "toast"
+    readonly property string kind: Notes.toast && !(flash && Notes.toast.stays) ? "toast"
         : flash || (Notes.code ? "code"
         : Stash.shot ? "shot"
         : Timers.running ? "timer"

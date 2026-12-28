@@ -32,6 +32,7 @@ Page {
     Check { title: "Login codes"; sub: "Offers to copy codes found in notifications"; of: Config.alerts; key: "codes" }
     Check { title: "Screenshots"; sub: "Wait in the pill for a moment, to be dragged or edited"; of: Config.alerts; key: "shots" }
     Check { visible: Power.battery !== null; title: "Low battery"; sub: "Warns at 20, 15, 10, 5 and 1%, from 10% down also when quiet"; of: Config.alerts; key: "battery" }
+    Check { visible: Power.battery !== null && Config.alerts.battery; title: "Keep battery warnings"; sub: "Until dismissed or plugged in, instead of for a few seconds"; of: Config.alerts; key: "batteryStays" }
 
     Section { text: "Sound" }
     Check { title: "Play a sound"; sub: "Quiet mode, muted apps and keyboard layout changes stay silent"; of: Config.alerts; key: "sound" }
