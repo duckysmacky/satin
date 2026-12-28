@@ -193,6 +193,16 @@ TestCase {
         compare(Usage.main([], 0), null);
     }
 
+    function test_battery_steps() {
+        compare(Alerts.batteryStep(100), 101);
+        compare(Alerts.batteryStep(21), 101);
+        compare(Alerts.batteryStep(20), 20);
+        compare(Alerts.batteryStep(11), 15);
+        compare(Alerts.batteryStep(10), 10);
+        compare(Alerts.batteryStep(2), 5);
+        compare(Alerts.batteryStep(0), 1);
+    }
+
     function test_alert_sounds() {
         compare(Alerts.soundPath("bell"), "/usr/share/sounds/freedesktop/stereo/bell.oga");
         compare(Alerts.soundPath("missing"), "/usr/share/sounds/freedesktop/stereo/message.oga");

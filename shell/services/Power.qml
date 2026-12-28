@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import QtQuick
 import qs.config
+import "../logic/alerts.js" as Alerts
 import "../logic/words.js" as Words
 
 Singleton {
@@ -18,6 +19,19 @@ Singleton {
     readonly property string left: {
         const s = plugged ? battery?.timeToFull : battery?.timeToEmpty;
         return s > 0 ? Words.span(s) : "";
+    }
+
+    readonly property int step: battery?.ready && !plugged ? Alerts.batteryStep(percent) : 101
+    property int warned: 101    // only a charger arms the levels again, so a wavering charge does not repeat them
+
+    onPluggedChanged: if (plugged) {
+        warned = 101;
+        Notes.dismiss({ id: 0 });
+    }
+    onStepChanged: {
+        if (step >= warned) return;
+        warned = step;
+        if (Config.alerts.battery) Notes.warn(percent + "% battery left", step > 10 ? "Plug in soon" : step > 1 ? "Plug in now" : "About to shut down", icon, step <= 10);
     }
 
     readonly property var modes: [

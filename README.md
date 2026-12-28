@@ -17,7 +17,7 @@ A glass desktop shell for Hyprland, built with [Quickshell](https://quickshell.o
   memory, disk, AI limits and GitHub contributions. Drag them into any order, to the left, the centre or the right, put
   the bar at the top, or let it hide.
 - **Pill** that shows what matters now: music, a timer, notifications, login codes, volume, screenshots.
-- **Notifications** in the pill, at the top or in a corner.
+- **Notifications** in the pill, at the top or in a corner, with warnings for a low battery.
 - **Panels** that grow out of their island: home (player, timer, notifications, stash, to-do), Start and search,
   clipboard, quick settings, calendar, weather, system load.
 - **Window switcher** with live pictures. Type to filter.

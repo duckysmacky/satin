@@ -32,6 +32,13 @@ Singleton {
     // Something Satin itself has to say; it is shown once and not kept.
     function tell(title, body, glyph) { show({ id: own--, app: "Satin", title: title, body: body, icon: "", image: "", glyph: glyph, at: Date.now(), critical: false, ref: null }); }
 
+    // Takes the place of the warning before it, under an id no program gets.
+    function warn(title, body, glyph, critical) {
+        if (quiet && !critical) return;
+        show({ id: 0, app: "Satin", title: title, body: body, icon: "", image: "", glyph: glyph, at: Date.now(), critical: critical, ref: null });
+        if (Config.alerts.sound) playSound("dialog-warning");
+    }
+
     function show(item) {
         if (Config.alerts.place === "pill") {
             toast = item;

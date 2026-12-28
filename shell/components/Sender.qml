@@ -14,7 +14,7 @@ Item {
     implicitHeight: size
 
     Rectangle { anchors.fill: parent; visible: root.swatch.a > 0; radius: height * 0.3; color: root.swatch; border { width: 1; color: Theme.line } }
-    Icon { anchors.centerIn: parent; visible: !!root.note?.glyph && root.swatch.a === 0; name: root.note?.glyph ?? ""; size: root.size * 0.66; color: Theme.accent }
+    Icon { anchors.centerIn: parent; visible: !!root.note?.glyph && root.swatch.a === 0; name: root.note?.glyph ?? ""; size: root.size * 0.66; color: root.note?.critical ? Theme.bad : Theme.accent }
     Photo { anchors.fill: parent; visible: !!root.note?.image; radius: height * 0.3; source: root.note?.image ?? "" }
     Picture {
         visible: !root.note?.glyph && (!root.note?.image || root.app)
